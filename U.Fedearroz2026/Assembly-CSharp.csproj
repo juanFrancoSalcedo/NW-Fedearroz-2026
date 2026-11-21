@@ -90,6 +90,7 @@
     <Compile Include="Assets\ExternalAssets\B_Extension\Base\Extensions Classes\UnityEventExtensions.cs" />
     <Compile Include="Assets\Anima DG Control\Scripts\BaseDoAnimationController.cs" />
     <Compile Include="Assets\ExternalAssets\B_Extension\Advance\HierarchyEnabler\Scripts\Controllers\HierarchyState\StateSetter.cs" />
+    <Compile Include="Assets\Scripts\AltaTemperaturaTransition.cs" />
     <Compile Include="Assets\ExternalAssets\B_Extension\Advance\Serialized Interface\RequireBadInterfaceAttribute.cs" />
     <Compile Include="Assets\ExternalAssets\B_Extension\Advance\SceneLoader\Scripts\ButtonQuitApplication.cs" />
     <Compile Include="Assets\Code\Scripts\Features\Nfc\NfcEventListener.cs" />

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 76ba7dbc2f8d35643b50d4d36eef4068
+guid: 2b7431a73c2400a479d58c0eec9b5f1c
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4854311678549554874
-    second: Termometro_0
+      213: 2251804627892650628
+    second: termometroRecurso 2 1 Normal_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,13 +139,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Termometro_0
+      name: termometroRecurso 2 1 Normal_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 72
-        height: 228
+        width: 73
+        height: 222
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -154,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ab6f9fc90cafd5340800000000000000
-      internalID: 4854311678549554874
+      spriteID: 4824f15e064004f10800000000000000
+      internalID: 2251804627892650628
       vertices: []
       indices: 
       edges: []
