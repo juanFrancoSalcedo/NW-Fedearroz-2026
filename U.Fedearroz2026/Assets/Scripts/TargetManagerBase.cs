@@ -205,6 +205,16 @@ public abstract class TargetManagerBase : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Vuelve al estado inicial y reproduce la secuencia otra vez.
+    /// Lo usa el boton de reinicio de la pantalla final.
+    /// </summary>
+    public void ReiniciarSecuencia()
+    {
+        StopSequence();
+        StartSequence();
+    }
+
     private void StartSequence()
     {
         if (running)

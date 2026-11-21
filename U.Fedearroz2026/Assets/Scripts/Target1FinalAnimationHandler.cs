@@ -45,6 +45,13 @@ public class Target1FinalAnimationHandler : MonoBehaviour
     [Tooltip("Retardo extra despues de que termina la animacion de la planta.")]
     [SerializeField] private float retardoEtiqueta = 0.05f;
 
+    [Header("Boton de reinicio")]
+    [Tooltip("Boton que aparece cuando terminan de revelarse todas las etiquetas. Opcional.")]
+    [SerializeField] private CanvasGroup botonReiniciar;
+
+    [Tooltip("Retardo antes de mostrar el boton de reinicio.")]
+    [SerializeField] private float retardoBoton = 0.25f;
+
     private Coroutine rutina;
     private readonly List<Image> imagenesPlantas = new List<Image>();
 
@@ -117,6 +124,14 @@ public class Target1FinalAnimationHandler : MonoBehaviour
                 elemento.etiqueta.gameObject.SetActive(false);
             }
         }
+
+        if (botonReiniciar != null)
+        {
+            botonReiniciar.DOKill();
+            botonReiniciar.alpha = 0f;
+            botonReiniciar.transform.localScale = Vector3.one * escalaInicialEtiqueta;
+            botonReiniciar.gameObject.SetActive(false);
+        }
     }
 
     private IEnumerator Reproducir()
@@ -149,24 +164,32 @@ public class Target1FinalAnimationHandler : MonoBehaviour
                 transcurrido = objetivo;
             }
 
-            RevelarEtiqueta(elemento.etiqueta);
+            Revelar(elemento.etiqueta);
+        }
+
+        if (botonReiniciar != null)
+        {
+            if (retardoBoton > 0f)
+                yield return new WaitForSeconds(retardoBoton);
+
+            Revelar(botonReiniciar);
         }
 
         rutina = null;
     }
 
-    private void RevelarEtiqueta(CanvasGroup etiqueta)
+    private void Revelar(CanvasGroup grupo)
     {
-        if (etiqueta == null)
+        if (grupo == null)
             return;
 
-        etiqueta.DOKill();
-        etiqueta.gameObject.SetActive(true);
-        etiqueta.alpha = alphaInicialEtiqueta;
-        etiqueta.transform.localScale = Vector3.one * escalaInicialEtiqueta;
+        grupo.DOKill();
+        grupo.gameObject.SetActive(true);
+        grupo.alpha = alphaInicialEtiqueta;
+        grupo.transform.localScale = Vector3.one * escalaInicialEtiqueta;
 
-        etiqueta.DOFade(1f, duracionEtiqueta).SetEase(Ease.OutQuad);
-        etiqueta.transform.DOScale(Vector3.one, duracionEtiqueta).SetEase(easeEtiqueta);
+        grupo.DOFade(1f, duracionEtiqueta).SetEase(Ease.OutQuad);
+        grupo.transform.DOScale(Vector3.one, duracionEtiqueta).SetEase(easeEtiqueta);
     }
 
     private void MatarTweens()
