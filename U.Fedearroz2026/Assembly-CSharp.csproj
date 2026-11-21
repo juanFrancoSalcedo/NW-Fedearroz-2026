@@ -140,6 +140,7 @@
     <Compile Include="Assets\ExternalAssets\B_Extension\Advance\PlayerPrefs\WindowSearchPlayerPrefsPosible.cs" />
     <Compile Include="Assets\ExternalAssets\B_Extension\Simple\LayerColliderDetection\LayerDetection.cs" />
     <Compile Include="Assets\ExternalAssets\B_Extension\Advance\HierarchyEnabler\Scripts\Controllers\HierarchyState\HierarchyActivator.cs" />
+    <Compile Include="Assets\Scripts\Target1FinalAnimationHandler.cs" />
     <Compile Include="Assets\ExternalAssets\B_Extension\Advance\Serialized Interface\DemoInterface.cs" />
     <Compile Include="Assets\ExternalAssets\B_Extension\Advance\Debug Canvas\TestDebug.cs" />
     <Compile Include="Assets\ExternalAssets\B_Extension\Advance\Serialized Interface\BadInterfaceDrawer.cs" />

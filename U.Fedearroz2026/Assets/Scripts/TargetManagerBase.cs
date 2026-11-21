@@ -59,6 +59,13 @@ public abstract class TargetManagerBase : MonoBehaviour
 
     [SerializeField] private VideoPlayer videoPlayer;
 
+    [Header("Pantalla final")]
+    [Tooltip("Si se asigna, al terminar el retroceso se muestra esta pantalla en lugar del video.")]
+    [SerializeField] private GameObject pantallaFinal;
+
+    [Tooltip("Pantalla que se oculta mientras se muestra la pantalla final.")]
+    [SerializeField] private GameObject pantallaBase;
+
     [Tooltip("Segundos que se mantiene visible el texto antes de la animación de retroceso.")]
     [SerializeField] private float tiempoEsperaVisualizacion = 4f;
 
@@ -211,6 +218,12 @@ public abstract class TargetManagerBase : MonoBehaviour
         if (videoPlayer != null)
             videoPlayer.gameObject.SetActive(false);
 
+        if (pantallaFinal != null)
+            pantallaFinal.SetActive(false);
+
+        if (pantallaBase != null)
+            pantallaBase.SetActive(true);
+
         SetObjetosActive(true);
         SetAlpha(0f);
         PrepararContenedores();
@@ -276,6 +289,12 @@ public abstract class TargetManagerBase : MonoBehaviour
 
         if (videoPlayer != null)
             videoPlayer.gameObject.SetActive(false);
+
+        if (pantallaFinal != null)
+            pantallaFinal.SetActive(false);
+
+        if (pantallaBase != null)
+            pantallaBase.SetActive(true);
     }
 
     private void KillTweens()
@@ -403,6 +422,16 @@ public abstract class TargetManagerBase : MonoBehaviour
 
         SetObjetosActive(false);
         SetAlpha(1f);
+
+        if (pantallaFinal != null)
+        {
+            if (pantallaBase != null)
+                pantallaBase.SetActive(false);
+
+            pantallaFinal.SetActive(true);
+            return;
+        }
+
         ShowVideo();
     }
 
