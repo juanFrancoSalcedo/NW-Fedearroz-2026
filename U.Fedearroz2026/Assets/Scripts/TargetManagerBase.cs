@@ -196,6 +196,19 @@ public abstract class TargetManagerBase : MonoBehaviour
         }
     }
 
+    /// <summary>Deja vacios los textos que se escriben letra a letra al iniciar la secuencia.</summary>
+    private void LimpiarTypingTexts()
+    {
+        if (typingTexts == null)
+            return;
+
+        foreach (TypingTextHandler typing in typingTexts)
+        {
+            if (typing != null)
+                typing.Limpiar();
+        }
+    }
+
     private void ReproducirFadeContenedores(int indice)
     {
         foreach (AnimationUIController animador in animadoresContenedores)
@@ -224,6 +237,7 @@ public abstract class TargetManagerBase : MonoBehaviour
 
         KillTweens();
         StopWait();
+        LimpiarTypingTexts();
 
         if (videoPlayer != null)
             videoPlayer.gameObject.SetActive(false);

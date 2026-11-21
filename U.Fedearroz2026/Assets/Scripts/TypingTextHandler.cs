@@ -25,6 +25,24 @@ public class TypingTextHandler : MonoBehaviour
             Play();
     }
 
+    /// <summary>Corta la escritura en curso y deja el texto vacio.</summary>
+    public void Limpiar()
+    {
+        if (routine != null)
+        {
+            StopCoroutine(routine);
+            routine = null;
+        }
+
+        playPending = false;
+
+        if (target == null)
+            target = GetComponent<TMP_Text>();
+
+        if (target != null)
+            target.text = string.Empty;
+    }
+
     public void Play()
     {
         if (target == null)
