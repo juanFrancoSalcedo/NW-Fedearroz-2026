@@ -14015,7 +14015,7 @@ MonoBehaviour:
   variedades: {fileID: 442629465}
   retardoVariedades: 0.15
   duracionVariedades: 0.3
-  esperaFinal: 1.7
+  tiempoLectura: 7
   duracionSalida: 0.85
 --- !u!1 &804367741
 GameObject:

@@ -152,6 +152,7 @@ public static class BuildAltaTemperaturaTransition
         so.FindProperty("variedades").objectReferenceValue = variedadesGroup;
         so.FindProperty("posicionPlantaCentro").vector2Value = new Vector2(0f, -50f);
         so.FindProperty("escalaPlantaCentro").floatValue = 1.18f;
+        so.FindProperty("tiempoLectura").floatValue = 7f;
         so.ApplyModifiedPropertiesWithoutUndo();
 
         EditorUtility.SetDirty(warmImage);

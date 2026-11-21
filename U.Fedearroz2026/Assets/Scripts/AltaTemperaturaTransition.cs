@@ -1,6 +1,7 @@
 using System.Collections;
 using DG.Tweening;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 /// <summary>
@@ -43,8 +44,9 @@ public class AltaTemperaturaTransition : MonoBehaviour
     [SerializeField] private float duracionVariedades = 0.3f;
 
     [Header("Cierre")]
-    [Tooltip("Tiempo que se mantiene la planta centrada con el recuadro antes de desvanecerse.")]
-    [SerializeField] private float esperaFinal = 1.7f;
+    [Tooltip("Tiempo de lectura: segundos que el recuadro de variedades permanece visible antes de desaparecer con la planta.")]
+    [FormerlySerializedAs("esperaFinal")]
+    [SerializeField] private float tiempoLectura = 7f;
 
     [SerializeField] private float duracionSalida = 0.85f;
 
@@ -177,7 +179,7 @@ public class AltaTemperaturaTransition : MonoBehaviour
 
         RevelarVariedades();
 
-        yield return new WaitForSeconds(esperaFinal + duracionVariedades);
+        yield return new WaitForSeconds(tiempoLectura);
 
         // Al final desaparece la planta y queda el circulo.
         if (plantaSana != null)
