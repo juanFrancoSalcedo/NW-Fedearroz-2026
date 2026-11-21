@@ -50,10 +50,41 @@ public class AltaTemperaturaTransition : MonoBehaviour
 
     [SerializeField] private float duracionSalida = 0.85f;
 
+    [Header("Mapa (fase 2)")]
+    [Tooltip("Circulo blanco que se apaga para dejar ver la tarjeta verde.")]
+    [SerializeField] private Graphic halo;
+
+    [Tooltip("Radar con sus lineas; se apaga junto con el circulo.")]
+    [SerializeField] private CanvasGroup radar;
+
+    [Tooltip("Radar de fondo del canvas, visible a traves de la tarjeta semitransparente.")]
+    [SerializeField] private CanvasGroup radarFondo;
+
+    [SerializeField] private Image mapaBase;
+    [SerializeField] private Image mapaCaribe;
+    [SerializeField] private Image mapaCaribeCentro;
+
+    [Tooltip("Duracion del apagado del circulo, radar, termometro y fondo calido.")]
+    [SerializeField] private float duracionApagadoCirculo = 0.8f;
+
+    [Tooltip("Pausa antes de que aparezca el mapa.")]
+    [SerializeField] private float retardoMapa = 0.2f;
+
+    [Tooltip("Duracion del fundido de cada mapa.")]
+    [SerializeField] private float duracionMapa = 0.7f;
+
+    [Tooltip("Segundos que se muestra el mapa con la Zona Caribe antes de agregar la Zona Centro.")]
+    [SerializeField] private float esperaZonaCaribe = 2.5f;
+
+    [Tooltip("Segundos que se mantiene el mapa final (Zona Caribe + Zona Centro).")]
+    [SerializeField] private float esperaZonaCentro = 2.5f;
+
     private Vector2 posicionInicialPlanta;
     private Vector3 escalaInicialPlanta;
     private Color colorInicialSana = Color.white;
     private Color colorInicialEstres = Color.white;
+    private Color colorInicialHalo = Color.white;
+    private Color colorInicialTermometro = Color.white;
     private Sprite spriteInicialTermometro;
     private bool estadoInicialCacheado;
     private Coroutine rutina;
@@ -76,6 +107,13 @@ public class AltaTemperaturaTransition : MonoBehaviour
             StopCoroutine(rutina);
 
         rutina = null;
+
+        // El radar de fondo es compartido por el canvas: se restaura al cerrar el detalle.
+        if (radarFondo != null)
+        {
+            radarFondo.DOKill();
+            radarFondo.alpha = 1f;
+        }
     }
 
     private void CachearEstadoInicial()
@@ -99,7 +137,13 @@ public class AltaTemperaturaTransition : MonoBehaviour
             colorInicialEstres = plantaEstres.color;
 
         if (termometro != null)
+        {
             spriteInicialTermometro = termometro.sprite;
+            colorInicialTermometro = termometro.color;
+        }
+
+        if (halo != null)
+            colorInicialHalo = halo.color;
 
         estadoInicialCacheado = true;
     }
@@ -142,6 +186,28 @@ public class AltaTemperaturaTransition : MonoBehaviour
             variedades.transform.localScale = Vector3.one * 0.9f;
             variedades.gameObject.SetActive(false);
         }
+
+        if (halo != null)
+            halo.color = colorInicialHalo;
+
+        if (radar != null)
+        {
+            radar.DOKill();
+            radar.alpha = 1f;
+        }
+
+        if (radarFondo != null)
+        {
+            radarFondo.DOKill();
+            radarFondo.alpha = 1f;
+        }
+
+        if (termometro != null)
+            termometro.color = colorInicialTermometro;
+
+        SetMapaAlpha(mapaBase, 0f);
+        SetMapaAlpha(mapaCaribe, 0f);
+        SetMapaAlpha(mapaCaribeCentro, 0f);
     }
 
     private IEnumerator Reproducir()
@@ -192,7 +258,56 @@ public class AltaTemperaturaTransition : MonoBehaviour
         if (variedades != null)
             variedades.DOFade(0f, duracionSalida).SetEase(Ease.InOutQuad);
 
+        yield return new WaitForSeconds(duracionSalida);
+
+        // Fase 2: se apaga el circulo y el fondo calido, y aparece el mapa por zonas.
+        ApagarCirculo();
+
+        yield return new WaitForSeconds(duracionApagadoCirculo + retardoMapa);
+
+        if (mapaBase != null)
+            mapaBase.DOFade(1f, duracionMapa).SetEase(Ease.InOutQuad);
+
+        yield return new WaitForSeconds(duracionMapa + esperaZonaCaribe);
+
+        if (mapaCaribe != null)
+            mapaCaribe.DOFade(1f, duracionMapa).SetEase(Ease.InOutQuad);
+
+        yield return new WaitForSeconds(duracionMapa + esperaZonaCentro);
+
+        if (mapaCaribeCentro != null)
+            mapaCaribeCentro.DOFade(1f, duracionMapa).SetEase(Ease.InOutQuad);
+
         rutina = null;
+    }
+
+    private void ApagarCirculo()
+    {
+        if (cuadroWarm != null)
+            cuadroWarm.DOFade(0f, duracionApagadoCirculo).SetEase(Ease.InOutQuad);
+
+        if (halo != null)
+            halo.DOFade(0f, duracionApagadoCirculo).SetEase(Ease.InOutQuad);
+
+        if (radar != null)
+            radar.DOFade(0f, duracionApagadoCirculo).SetEase(Ease.InOutQuad);
+
+        if (radarFondo != null)
+            radarFondo.DOFade(0f, duracionApagadoCirculo).SetEase(Ease.InOutQuad);
+
+        if (termometro != null)
+            termometro.DOFade(0f, duracionApagadoCirculo).SetEase(Ease.InOutQuad);
+    }
+
+    private static void SetMapaAlpha(Image mapa, float alpha)
+    {
+        if (mapa == null)
+            return;
+
+        mapa.DOKill();
+        Color color = mapa.color;
+        color.a = alpha;
+        mapa.color = color;
     }
 
     private void RevelarVariedades()

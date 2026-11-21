@@ -60,6 +60,9 @@ public static class BuildAltaTemperaturaTransition
         Sprite termoCaliente = EnsureSprite(Art + "termometroRecurso 2 1.png");
         Sprite termoFrio = EnsureSprite(Art + "termometroRecurso 2 1 Normal.png");
         Sprite cuadroCard = EnsureSprite(Generated + "/Cuadro fondo Opaque.png", 24f);
+        Sprite spriteMapa = EnsureSprite(Art + "Map Colombia.png");
+        Sprite spriteCaribe = EnsureSprite(Art + "zona caribe 1.png");
+        Sprite spriteCaribeCentro = EnsureSprite(Art + "zona caribe y centro 1.png");
 
         TMP_FontAsset bold = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Fonts + "Roboto-Bold SDF.asset");
         if (bold == null) throw new System.Exception("Roboto-Bold no encontrado.");
@@ -130,6 +133,60 @@ public static class BuildAltaTemperaturaTransition
             EditorUtility.SetDirty(variedadesTexto);
         }
 
+        // --- Mapa por zonas (fase 2) ---
+        Transform mapaAnterior = content.Find("[Panel] Mapa");
+        if (mapaAnterior != null) Object.DestroyImmediate(mapaAnterior.gameObject);
+
+        GameObject mapa = new GameObject("[Panel] Mapa", typeof(RectTransform));
+        mapa.layer = 5;
+        mapa.transform.SetParent(content, false);
+        Stretch(mapa.GetComponent<RectTransform>());
+        mapa.transform.SetAsLastSibling();
+
+        float mapaW = 646f;
+        float mapaH = 870f;
+        float mapaX = 540f - mapaW * 0.5f;
+        float mapaY = 925f - mapaH * 0.5f;
+
+        Image mapaBase = NewImage("[Image] Mapa Colombia", mapa.transform, spriteMapa, Image.Type.Simple,
+            mapaX, mapaY, mapaW, mapaH);
+        Image mapaCaribe = NewImage("[Image] Mapa Zona Caribe", mapa.transform, spriteCaribe, Image.Type.Simple,
+            mapaX, mapaY, mapaW, mapaH);
+        Image mapaCaribeCentro = NewImage("[Image] Mapa Zona Caribe y Centro", mapa.transform, spriteCaribeCentro,
+            Image.Type.Simple, mapaX, mapaY, mapaW, mapaH);
+
+        SetAlpha(mapaBase, 0f);
+        SetAlpha(mapaCaribe, 0f);
+        SetAlpha(mapaCaribeCentro, 0f);
+
+        // El radar se apaga con un CanvasGroup para incluir sus lineas.
+        Transform radarTransform = content.Find("[Image] Radar");
+        if (radarTransform == null) throw new System.Exception("[Image] Radar no encontrado.");
+
+        CanvasGroup radarGroup = radarTransform.GetComponent<CanvasGroup>();
+        if (radarGroup == null)
+            radarGroup = radarTransform.gameObject.AddComponent<CanvasGroup>();
+
+        radarGroup.alpha = 1f;
+        radarGroup.interactable = false;
+        radarGroup.blocksRaycasts = false;
+
+        // Radar de fondo del canvas: se ve a traves de la tarjeta semitransparente.
+        Transform radarFondoTransform = null;
+        foreach (Transform t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (t.name == "[Panel] Radar" && t.parent != null && t.parent.name == "Canvas (Holobox)") { radarFondoTransform = t; break; }
+
+        if (radarFondoTransform == null) throw new System.Exception("[Panel] Radar (fondo) no encontrado.");
+
+        CanvasGroup radarFondoGroup = radarFondoTransform.GetComponent<CanvasGroup>();
+        if (radarFondoGroup == null)
+            radarFondoGroup = radarFondoTransform.gameObject.AddComponent<CanvasGroup>();
+
+        radarFondoGroup.alpha = 1f;
+        radarFondoGroup.interactable = false;
+        radarFondoGroup.blocksRaycasts = false;
+        EditorUtility.SetDirty(radarFondoGroup);
+
         // --- Handler ---
         Transform handlerAnterior = screen.Find(HandlerName);
         if (handlerAnterior != null) Object.DestroyImmediate(handlerAnterior.gameObject);
@@ -153,7 +210,18 @@ public static class BuildAltaTemperaturaTransition
         so.FindProperty("posicionPlantaCentro").vector2Value = new Vector2(0f, -50f);
         so.FindProperty("escalaPlantaCentro").floatValue = 1.18f;
         so.FindProperty("tiempoLectura").floatValue = 7f;
+        so.FindProperty("halo").objectReferenceValue = content.Find("[Image] Halo").GetComponent<Graphic>();
+        so.FindProperty("radar").objectReferenceValue = radarGroup;
+        so.FindProperty("radarFondo").objectReferenceValue = radarFondoGroup;
+        so.FindProperty("mapaBase").objectReferenceValue = mapaBase;
+        so.FindProperty("mapaCaribe").objectReferenceValue = mapaCaribe;
+        so.FindProperty("mapaCaribeCentro").objectReferenceValue = mapaCaribeCentro;
         so.ApplyModifiedPropertiesWithoutUndo();
+
+        EditorUtility.SetDirty(radarGroup);
+        EditorUtility.SetDirty(mapaBase);
+        EditorUtility.SetDirty(mapaCaribe);
+        EditorUtility.SetDirty(mapaCaribeCentro);
 
         EditorUtility.SetDirty(warmImage);
         EditorUtility.SetDirty(variedadesGroup);
@@ -262,6 +330,13 @@ public static class BuildAltaTemperaturaTransition
         Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
         if (sprite == null) throw new System.Exception("No se pudo cargar el sprite: " + path);
         return sprite;
+    }
+
+    private static void SetAlpha(Image image, float alpha)
+    {
+        Color color = image.color;
+        color.a = alpha;
+        image.color = color;
     }
 
     private static void Stretch(RectTransform rt)
