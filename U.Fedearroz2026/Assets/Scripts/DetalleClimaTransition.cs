@@ -5,11 +5,11 @@ using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 /// <summary>
-/// Reproduce la transicion de "Alta temperatura" (MockUp/Transition Alta temperatura.png):
-/// el fondo se calienta, el termometro sube, la planta sana pasa al centro mientras la
-/// estresada desaparece, se muestran las variedades recomendadas y al final solo queda el circulo.
+/// Reproduce la transicion de los detalles de clima (Alta / Baja temperatura):
+/// el fondo cambia, el termometro sube o baja, la planta sana pasa al centro mientras la
+/// estresada desaparece, se muestran las variedades recomendadas y al final el mapa por zonas.
 /// </summary>
-public class AltaTemperaturaTransition : MonoBehaviour
+public class DetalleClimaTransition : MonoBehaviour
 {
     [Header("Fondo")]
     [SerializeField] private Image cuadroWarm;
@@ -114,6 +114,19 @@ public class AltaTemperaturaTransition : MonoBehaviour
             radarFondo.DOKill();
             radarFondo.alpha = 1f;
         }
+    }
+
+    /// <summary>Vuelve a reproducir la transicion desde el inicio (boton de reinicio).</summary>
+    public void ReiniciarTransicion()
+    {
+        if (!isActiveAndEnabled)
+            return;
+
+        if (rutina != null)
+            StopCoroutine(rutina);
+
+        Preparar();
+        rutina = StartCoroutine(Reproducir());
     }
 
     private void CachearEstadoInicial()
@@ -273,10 +286,12 @@ public class AltaTemperaturaTransition : MonoBehaviour
         if (mapaCaribe != null)
             mapaCaribe.DOFade(1f, duracionMapa).SetEase(Ease.InOutQuad);
 
-        yield return new WaitForSeconds(duracionMapa + esperaZonaCentro);
-
+        // Segunda zona (opcional): el detalle de baja temperatura solo muestra una.
         if (mapaCaribeCentro != null)
+        {
+            yield return new WaitForSeconds(duracionMapa + esperaZonaCentro);
             mapaCaribeCentro.DOFade(1f, duracionMapa).SetEase(Ease.InOutQuad);
+        }
 
         rutina = null;
     }
