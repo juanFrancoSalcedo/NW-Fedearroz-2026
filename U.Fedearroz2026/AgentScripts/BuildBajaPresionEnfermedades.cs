@@ -60,7 +60,7 @@ public static class BuildBajaPresionEnfermedades
         Sprite cuadroSprite = EnsureSprite(Generated + "/Cuadro fondo Opaque.png", 24f);
         Sprite mapaColombia = EnsureSprite(Art + "Map Colombia.png");
         Sprite mapaCaribe = EnsureSprite(Art + "zona caribe 1.png");
-        Sprite mapaLlanos = EnsureSprite(Art + "zona caribe y zona llanos.png");
+        Sprite mapaLlanos = EnsureSprite(Art + "zonas whole.png");
 
         TMP_FontAsset bold = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Fonts + "Roboto-Bold SDF.asset");
         if (bold == null) throw new System.Exception("Roboto-Bold no encontrado.");
@@ -142,7 +142,7 @@ public static class BuildBajaPresionEnfermedades
 
         Image imagenBase = CrearMapa("[Image] Mapa Colombia", mapaObject.transform, mapaColombia, mapaX, mapaY, mapaW, mapaH);
         Image imagenCaribe = CrearMapa("[Image] Mapa Zona Caribe", mapaObject.transform, mapaCaribe, mapaX, mapaY, mapaW, mapaH);
-        Image imagenLlanos = CrearMapa("[Image] Mapa Zona Caribe y Llanos", mapaObject.transform, mapaLlanos, mapaX, mapaY, mapaW, mapaH);
+        Image imagenLlanos = CrearMapa("[Image] Mapa Zonas", mapaObject.transform, mapaLlanos, mapaX, mapaY, mapaW, mapaH);
 
         AlinearConBase(imagenLlanos.rectTransform, imagenBase.rectTransform, mapaLlanos);
 
