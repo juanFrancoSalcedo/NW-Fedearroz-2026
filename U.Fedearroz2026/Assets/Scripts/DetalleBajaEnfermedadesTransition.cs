@@ -4,8 +4,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Transicion del detalle de "Baja presión de enfermedades": la planta sube desde el piso
-/// y despues aparece el contenedor con las variedades recomendadas.
+/// Transicion del detalle de "Baja presión de enfermedades": la planta sube desde el piso,
+/// aparece el contenedor con las variedades recomendadas y despues el mapa por zonas.
 /// </summary>
 public class DetalleBajaEnfermedadesTransition : MonoBehaviour
 {
@@ -28,9 +28,37 @@ public class DetalleBajaEnfermedadesTransition : MonoBehaviour
 
     [SerializeField] private float duracionVariedades = 0.45f;
 
+    [Header("Mapa (fase 2)")]
+    [SerializeField] private Graphic halo;
+    [SerializeField] private CanvasGroup radar;
+    [SerializeField] private CanvasGroup radarFondo;
+
+    [SerializeField] private Image mapaBase;
+    [SerializeField] private Image mapaCaribe;
+    [SerializeField] private Image mapaLlanos;
+
+    [Tooltip("Segundos que se mantiene la planta con el recuadro antes de pasar al mapa.")]
+    [SerializeField] private float esperaAntesDeMapa = 5f;
+
+    [Tooltip("Duracion del apagado de plantas, recuadro, circulo y radar.")]
+    [SerializeField] private float duracionApagado = 0.8f;
+
+    [Tooltip("Pausa antes de que aparezca el mapa base.")]
+    [SerializeField] private float retardoMapa = 0.2f;
+
+    [Tooltip("Duracion del fundido de cada mapa.")]
+    [SerializeField] private float duracionMapa = 0.7f;
+
+    [Tooltip("Segundos que se muestra el mapa con la Zona Caribe antes de agregar los Llanos.")]
+    [SerializeField] private float esperaZonaCaribe = 2.5f;
+
+    [Tooltip("Segundos que se mantiene el mapa final.")]
+    [SerializeField] private float esperaZonaLlanos = 2.5f;
+
     private Vector2 posicionInicial;
     private Vector3 escalaInicial;
     private Color colorInicial = Color.white;
+    private Color colorInicialHalo = Color.white;
     private bool cacheado;
     private Coroutine rutina;
 
@@ -52,6 +80,13 @@ public class DetalleBajaEnfermedadesTransition : MonoBehaviour
             StopCoroutine(rutina);
 
         rutina = null;
+
+        // El radar de fondo es compartido por el canvas: se restaura al cerrar el detalle.
+        if (radarFondo != null)
+        {
+            radarFondo.DOKill();
+            radarFondo.alpha = 1f;
+        }
     }
 
     /// <summary>Vuelve a reproducir la transicion desde el inicio (boton de reinicio).</summary>
@@ -81,6 +116,9 @@ public class DetalleBajaEnfermedadesTransition : MonoBehaviour
             if (grafico != null) colorInicial = grafico.color;
         }
 
+        if (halo != null)
+            colorInicialHalo = halo.color;
+
         cacheado = true;
     }
 
@@ -105,10 +143,33 @@ public class DetalleBajaEnfermedadesTransition : MonoBehaviour
 
         if (variedades != null)
         {
+            variedades.DOKill();
             variedades.alpha = 0f;
             variedades.transform.localScale = Vector3.one * 0.9f;
             variedades.gameObject.SetActive(false);
         }
+
+        if (halo != null)
+        {
+            halo.DOKill();
+            halo.color = colorInicialHalo;
+        }
+
+        if (radar != null)
+        {
+            radar.DOKill();
+            radar.alpha = 1f;
+        }
+
+        if (radarFondo != null)
+        {
+            radarFondo.DOKill();
+            radarFondo.alpha = 1f;
+        }
+
+        SetMapaAlpha(mapaBase, 0f);
+        SetMapaAlpha(mapaCaribe, 0f);
+        SetMapaAlpha(mapaLlanos, 0f);
     }
 
     private IEnumerator Reproducir()
@@ -130,6 +191,25 @@ public class DetalleBajaEnfermedadesTransition : MonoBehaviour
 
         RevelarVariedades();
 
+        yield return new WaitForSeconds(esperaAntesDeMapa);
+
+        ApagarPlantaYCirculo();
+
+        yield return new WaitForSeconds(duracionApagado + retardoMapa);
+
+        if (mapaBase != null)
+            mapaBase.DOFade(1f, duracionMapa).SetEase(Ease.InOutQuad);
+
+        yield return new WaitForSeconds(duracionMapa + esperaZonaCaribe);
+
+        if (mapaCaribe != null)
+            mapaCaribe.DOFade(1f, duracionMapa).SetEase(Ease.InOutQuad);
+
+        yield return new WaitForSeconds(duracionMapa + esperaZonaLlanos);
+
+        if (mapaLlanos != null)
+            mapaLlanos.DOFade(1f, duracionMapa).SetEase(Ease.InOutQuad);
+
         rutina = null;
     }
 
@@ -144,5 +224,38 @@ public class DetalleBajaEnfermedadesTransition : MonoBehaviour
 
         variedades.DOFade(1f, duracionVariedades).SetEase(Ease.OutQuad);
         variedades.transform.DOScale(Vector3.one, duracionVariedades).SetEase(Ease.OutBack);
+    }
+
+    private void ApagarPlantaYCirculo()
+    {
+        if (planta != null)
+        {
+            Graphic grafico = planta.GetComponent<Graphic>();
+            if (grafico != null)
+                grafico.DOFade(0f, duracionApagado).SetEase(Ease.InOutQuad);
+        }
+
+        if (variedades != null)
+            variedades.DOFade(0f, duracionApagado).SetEase(Ease.InOutQuad);
+
+        if (halo != null)
+            halo.DOFade(0f, duracionApagado).SetEase(Ease.InOutQuad);
+
+        if (radar != null)
+            radar.DOFade(0f, duracionApagado).SetEase(Ease.InOutQuad);
+
+        if (radarFondo != null)
+            radarFondo.DOFade(0f, duracionApagado).SetEase(Ease.InOutQuad);
+    }
+
+    private static void SetMapaAlpha(Image mapa, float alpha)
+    {
+        if (mapa == null)
+            return;
+
+        mapa.DOKill();
+        Color color = mapa.color;
+        color.a = alpha;
+        mapa.color = color;
     }
 }

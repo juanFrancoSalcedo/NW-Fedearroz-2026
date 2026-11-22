@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
@@ -7,8 +8,8 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Crea el detalle de "Baja presión de enfermedades": la planta sube desde el piso y
-/// después aparece el banner de variedades recomendadas con la lista completa.
+/// Crea el detalle de "Baja presión de enfermedades": la planta sube desde el piso,
+/// aparece el contenedor con las variedades recomendadas y despues el mapa por zonas.
 /// Idempotente: se puede correr varias veces.
 /// </summary>
 public static class BuildBajaPresionEnfermedades
@@ -18,17 +19,27 @@ public static class BuildBajaPresionEnfermedades
     private const string ScreenName = "[Screen] Detalle Baja Presión de Enfermedades";
 
     private const string Art = "Assets/Art/2D/UI/Holobox/";
+    private const string Generated = "Assets/Art/2D/UI/Holobox/Generated";
+    private const string Fonts = "Assets/ExternalAssets/TextMesh Pro/Resources/Fonts & Materials/";
 
-    private const float PlantX = 280f;
-    private const float PlantY = 670f;
-    private const float PlantW = 520f;
-    private const float PlantH = 520f;
+    private const float PlantX = 320f;
+    private const float PlantY = 650f;
+    private const float PlantW = 440f;
+    private const float PlantH = 440f;
+
+    private const float CardX = 170f;
+    private const float CardY = 1105f;
+    private const float CardW = 740f;
+    private const float CardH = 250f;
 
     private const string Variedades =
         "Fedearroz 70, Fedearroz 2000,\n" +
         "Fedearroz Ibis CL, FL Fedearroz Itagua,\n" +
         "Fedearroz 75, Fl Fedearroz Llanero,\n" +
         "Fedearroz Aramus CL..";
+
+    private static readonly Color TituloColor = new Color32(186, 227, 212, 255);
+    private static readonly Color ListaColor = new Color32(226, 250, 238, 255);
 
     public static string Run()
     {
@@ -46,6 +57,13 @@ public static class BuildBajaPresionEnfermedades
         if (source == null) throw new System.Exception(SourceName + " no encontrado.");
 
         Sprite plantaSprite = EnsureSprite(Art + "Arroz hologr\u00e1fico con base luminosa 1.png");
+        Sprite cuadroSprite = EnsureSprite(Generated + "/Cuadro fondo Opaque.png", 24f);
+        Sprite mapaColombia = EnsureSprite(Art + "Map Colombia.png");
+        Sprite mapaCaribe = EnsureSprite(Art + "zona caribe 1.png");
+        Sprite mapaLlanos = EnsureSprite(Art + "zona caribe y zona llanos.png");
+
+        TMP_FontAsset bold = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Fonts + "Roboto-Bold SDF.asset");
+        if (bold == null) throw new System.Exception("Roboto-Bold no encontrado.");
 
         Transform anterior = panel.Find(ScreenName);
         if (anterior != null)
@@ -57,10 +75,11 @@ public static class BuildBajaPresionEnfermedades
 
         Transform cloneTransform = clone.transform;
 
-        // Esta pantalla no usa las etapas ni el mapa.
+        // Esta pantalla no usa las etapas ni el banner inferior.
         Borrar(cloneTransform, "[Panel] Contenido/[Panel] Plantas");
         Borrar(cloneTransform, "[Panel] Contenido/[Panel] Mapa");
         Borrar(cloneTransform, "[Panel] Contenido/[Panel] Variedades Planta");
+        Borrar(cloneTransform, "[Panel] Variedades");
         Borrar(cloneTransform, "[Handler] Transicion Enfermedades");
 
         Transform contenido = cloneTransform.Find("[Panel] Contenido");
@@ -74,7 +93,6 @@ public static class BuildBajaPresionEnfermedades
         plantaObject.layer = 5;
         plantaObject.transform.SetParent(contenido, false);
         Stretch(plantaObject.GetComponent<RectTransform>());
-        plantaObject.transform.SetAsLastSibling();
 
         GameObject plantaImagen = new GameObject("[Image] Planta Sana", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         plantaImagen.layer = 5;
@@ -88,39 +106,75 @@ public static class BuildBajaPresionEnfermedades
 
         Place(imagen.rectTransform, PlantX, PlantY, PlantW, PlantH);
 
-        // Banner de variedades recomendadas
-        Transform banner = cloneTransform.Find("[Panel] Variedades");
-        if (banner == null) throw new System.Exception("[Panel] Variedades no encontrado.");
+        // Contenedor de variedades dentro del circulo
+        Transform cardAnterior = contenido.Find("[Panel] Variedades Planta");
+        if (cardAnterior != null) Object.DestroyImmediate(cardAnterior.gameObject);
 
-        Transform textoTitulo = banner.Find("[Text] Titulo");
-        if (textoTitulo == null) throw new System.Exception("[Text] Titulo del banner no encontrado.");
+        GameObject card = new GameObject("[Panel] Variedades Planta", typeof(RectTransform), typeof(CanvasGroup));
+        card.layer = 5;
+        card.transform.SetParent(contenido, false);
+        Stretch(card.GetComponent<RectTransform>());
 
-        TMP_Text tituloBanner = textoTitulo.GetComponent<TMP_Text>();
-        tituloBanner.text = "Variedades recomendadas:";
-        tituloBanner.fontSize = 30f;
-        Place(tituloBanner.rectTransform, 140f, 1582f, 800f, 40f);
-        EditorUtility.SetDirty(tituloBanner);
+        CanvasGroup cardGroup = card.GetComponent<CanvasGroup>();
+        cardGroup.alpha = 0f;
+        cardGroup.interactable = false;
+        cardGroup.blocksRaycasts = false;
 
-        Transform textoLista = banner.Find("[Text] Variedades");
-        if (textoLista == null) throw new System.Exception("[Text] Variedades del banner no encontrado.");
+        Image fondo = NewImage("[Image] Cuadro Variedades", card.transform, cuadroSprite, CardX, CardY, CardW, CardH);
 
-        TMP_Text listaBanner = textoLista.GetComponent<TMP_Text>();
-        listaBanner.text = Variedades;
-        listaBanner.fontSize = 24f;
-        listaBanner.lineSpacing = 6f;
-        listaBanner.alignment = TextAlignmentOptions.Center;
-        listaBanner.textWrappingMode = TextWrappingModes.NoWrap;
-        Place(listaBanner.rectTransform, 140f, 1626f, 800f, 150f);
-        EditorUtility.SetDirty(listaBanner);
+        NewTextIn("[Text] Titulo", fondo.transform, bold, "Variedades recomendadas", 26f, TituloColor,
+            0f, 92f, CardW - 40f, 34f);
 
-        CanvasGroup bannerGroup = banner.GetComponent<CanvasGroup>();
-        if (bannerGroup == null)
-            bannerGroup = banner.gameObject.AddComponent<CanvasGroup>();
+        NewTextIn("[Text] Variedades", fondo.transform, bold, Variedades, 24f, ListaColor,
+            0f, -16f, CardW - 40f, 170f);
 
-        bannerGroup.alpha = 0f;
-        bannerGroup.interactable = false;
-        bannerGroup.blocksRaycasts = false;
-        EditorUtility.SetDirty(bannerGroup);
+        // Mapa por zonas (fase 2)
+        GameObject mapaObject = new GameObject("[Panel] Mapa", typeof(RectTransform));
+        mapaObject.layer = 5;
+        mapaObject.transform.SetParent(contenido, false);
+        Stretch(mapaObject.GetComponent<RectTransform>());
+        mapaObject.transform.SetAsLastSibling();
+
+        float mapaW = 646f;
+        float mapaH = 870f;
+        float mapaX = 540f - mapaW * 0.5f;
+        float mapaY = 925f - mapaH * 0.5f;
+
+        Image imagenBase = CrearMapa("[Image] Mapa Colombia", mapaObject.transform, mapaColombia, mapaX, mapaY, mapaW, mapaH);
+        Image imagenCaribe = CrearMapa("[Image] Mapa Zona Caribe", mapaObject.transform, mapaCaribe, mapaX, mapaY, mapaW, mapaH);
+        Image imagenLlanos = CrearMapa("[Image] Mapa Zona Caribe y Llanos", mapaObject.transform, mapaLlanos, mapaX, mapaY, mapaW, mapaH);
+
+        AlinearConBase(imagenLlanos.rectTransform, imagenBase.rectTransform, mapaLlanos);
+
+        // Fades del circulo y radar
+        Transform haloTransform = contenido.Find("[Image] Halo");
+        Transform radarTransform = contenido.Find("[Image] Radar");
+        if (haloTransform == null) throw new System.Exception("[Image] Halo no encontrado.");
+        if (radarTransform == null) throw new System.Exception("[Image] Radar no encontrado.");
+
+        CanvasGroup radarGroup = radarTransform.GetComponent<CanvasGroup>();
+        if (radarGroup == null)
+            radarGroup = radarTransform.gameObject.AddComponent<CanvasGroup>();
+
+        radarGroup.alpha = 1f;
+        radarGroup.interactable = false;
+        radarGroup.blocksRaycasts = false;
+        EditorUtility.SetDirty(radarGroup);
+
+        Transform radarFondoTransform = null;
+        foreach (Transform t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (t.name == "[Panel] Radar" && t.parent != null && t.parent.name == "Canvas (Holobox)") { radarFondoTransform = t; break; }
+
+        if (radarFondoTransform == null) throw new System.Exception("[Panel] Radar (fondo) no encontrado.");
+
+        CanvasGroup radarFondoGroup = radarFondoTransform.GetComponent<CanvasGroup>();
+        if (radarFondoGroup == null)
+            radarFondoGroup = radarFondoTransform.gameObject.AddComponent<CanvasGroup>();
+
+        radarFondoGroup.alpha = 1f;
+        radarFondoGroup.interactable = false;
+        radarFondoGroup.blocksRaycasts = false;
+        EditorUtility.SetDirty(radarFondoGroup);
 
         // Textos del titulo
         Transform titulo = cloneTransform.Find("[Panel] Titulo/[Text] Titulo");
@@ -151,7 +205,13 @@ public static class BuildBajaPresionEnfermedades
 
         SerializedObject so = new SerializedObject(handler);
         so.FindProperty("planta").objectReferenceValue = imagen.rectTransform;
-        so.FindProperty("variedades").objectReferenceValue = bannerGroup;
+        so.FindProperty("variedades").objectReferenceValue = cardGroup;
+        so.FindProperty("halo").objectReferenceValue = haloTransform.GetComponent<Graphic>();
+        so.FindProperty("radar").objectReferenceValue = radarGroup;
+        so.FindProperty("radarFondo").objectReferenceValue = radarFondoGroup;
+        so.FindProperty("mapaBase").objectReferenceValue = imagenBase;
+        so.FindProperty("mapaCaribe").objectReferenceValue = imagenCaribe;
+        so.FindProperty("mapaLlanos").objectReferenceValue = imagenLlanos;
         so.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(handler);
 
@@ -193,7 +253,94 @@ public static class BuildBajaPresionEnfermedades
         EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
 
-        return "Detalle Baja presión de enfermedades creado (planta desde el piso + banner con la lista de variedades).";
+        return "Detalle Baja presión de enfermedades creado (planta desde el piso + contenedor de variedades + mapas).";
+    }
+
+    private static Image NewImage(string name, Transform parent, Sprite sprite, float x, float y, float w, float h)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        go.layer = 5;
+        go.transform.SetParent(parent, false);
+
+        Image image = go.GetComponent<Image>();
+        image.sprite = sprite;
+        image.type = Image.Type.Sliced;
+        image.color = Color.white;
+        image.raycastTarget = false;
+        image.preserveAspect = false;
+
+        Place(image.rectTransform, x, y, w, h);
+        return image;
+    }
+
+    private static TextMeshProUGUI NewTextIn(string name, Transform parent, TMP_FontAsset font, string value,
+        float size, Color color, float offsetX, float offsetY, float w, float h)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        go.layer = 5;
+        go.transform.SetParent(parent, false);
+
+        TextMeshProUGUI text = go.GetComponent<TextMeshProUGUI>();
+        text.font = font;
+        text.fontSize = size;
+        text.color = color;
+        text.alignment = TextAlignmentOptions.Top;
+        text.text = value;
+        text.raycastTarget = false;
+        text.overflowMode = TextOverflowModes.Overflow;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.lineSpacing = 6f;
+
+        RectTransform rt = text.rectTransform;
+        rt.anchorMin = new Vector2(0.5f, 0.5f);
+        rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(w, h);
+        rt.anchoredPosition = new Vector2(offsetX, offsetY);
+        rt.localScale = Vector3.one;
+
+        return text;
+    }
+
+    private static Image CrearMapa(string name, Transform parent, Sprite sprite, float x, float y, float w, float h)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        go.layer = 5;
+        go.transform.SetParent(parent, false);
+
+        Image image = go.GetComponent<Image>();
+        image.sprite = sprite;
+        image.type = Image.Type.Simple;
+        image.preserveAspect = false;
+        image.raycastTarget = false;
+        image.color = new Color(1f, 1f, 1f, 0f);
+
+        Place(image.rectTransform, x, y, w, h);
+        return image;
+    }
+
+    /// <summary>Escala el mapa de la zona con la escala del mapa base y lo alinea arriba-izquierda.</summary>
+    private static void AlinearConBase(RectTransform destino, RectTransform baseRect, Sprite sprite)
+    {
+        float baseWidth = baseRect.sizeDelta.x;
+        float baseHeight = baseRect.sizeDelta.y;
+
+        Sprite baseSprite = baseRect.GetComponent<Image>().sprite;
+        float escala = Mathf.Min(baseWidth / baseSprite.rect.width, baseHeight / baseSprite.rect.height);
+
+        Vector2 nuevo = new Vector2(sprite.rect.width * escala, sprite.rect.height * escala);
+
+        Vector2 topLeft = new Vector2(
+            baseRect.anchoredPosition.x - baseWidth * 0.5f,
+            baseRect.anchoredPosition.y + baseHeight * 0.5f);
+
+        destino.sizeDelta = nuevo;
+        destino.anchoredPosition = new Vector2(
+            topLeft.x + nuevo.x * 0.5f,
+            topLeft.y - nuevo.y * 0.5f);
+        destino.localScale = Vector3.one;
+
+        EditorUtility.SetDirty(destino);
     }
 
     private static void Borrar(Transform root, string path)
@@ -209,7 +356,7 @@ public static class BuildBajaPresionEnfermedades
         return null;
     }
 
-    private static Sprite EnsureSprite(string path)
+    private static Sprite EnsureSprite(string path, float border = 0f)
     {
         AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
 
@@ -228,6 +375,12 @@ public static class BuildBajaPresionEnfermedades
             if (!Mathf.Approximately(importer.spritePixelsPerUnit, 100f))
             {
                 importer.spritePixelsPerUnit = 100f;
+                dirty = true;
+            }
+
+            if (border > 0f && !Mathf.Approximately(importer.spriteBorder.x, border))
+            {
+                importer.spriteBorder = new Vector4(border, border, border, border);
                 dirty = true;
             }
 
