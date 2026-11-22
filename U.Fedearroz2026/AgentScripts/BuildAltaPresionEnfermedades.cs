@@ -52,6 +52,10 @@ public static class BuildAltaPresionEnfermedades
         foreach (string etapa in Etapas)
             sprites.Add(EnsureSprite(Art + Folder + etapa));
 
+        Sprite mapaColombia = EnsureSprite(Art + "Map Colombia.png");
+        Sprite mapaCaribe = EnsureSprite(Art + "zona caribe 1.png");
+        Sprite mapaLlanos = EnsureSprite(Art + "zona caribe y zona llanos.png");
+
         Transform anterior = panel.Find(ScreenName);
         if (anterior != null)
             Object.DestroyImmediate(anterior.gameObject);
@@ -104,6 +108,58 @@ public static class BuildAltaPresionEnfermedades
             etapas.Add(image);
         }
 
+        // Mapa por zonas (fase 2)
+        Transform mapaAnterior = contenido.Find("[Panel] Mapa");
+        if (mapaAnterior != null)
+            Object.DestroyImmediate(mapaAnterior.gameObject);
+
+        GameObject mapaObject = new GameObject("[Panel] Mapa", typeof(RectTransform));
+        mapaObject.layer = 5;
+        mapaObject.transform.SetParent(contenido, false);
+        Stretch(mapaObject.GetComponent<RectTransform>());
+        mapaObject.transform.SetAsLastSibling();
+
+        float mapaW = 646f;
+        float mapaH = 870f;
+        float mapaX = 540f - mapaW * 0.5f;
+        float mapaY = 925f - mapaH * 0.5f;
+
+        Image imagenBase = CrearMapa("[Image] Mapa Colombia", mapaObject.transform, mapaColombia, mapaX, mapaY, mapaW, mapaH);
+        Image imagenCaribe = CrearMapa("[Image] Mapa Zona Caribe", mapaObject.transform, mapaCaribe, mapaX, mapaY, mapaW, mapaH);
+        Image imagenLlanos = CrearMapa("[Image] Mapa Zona Caribe y Llanos", mapaObject.transform, mapaLlanos, mapaX, mapaY, mapaW, mapaH);
+
+        AlinearConBase(imagenLlanos.rectTransform, imagenBase.rectTransform, mapaLlanos);
+
+        // Fades del circulo y radar
+        Transform haloTransform = contenido.Find("[Image] Halo");
+        Transform radarTransform = contenido.Find("[Image] Radar");
+        if (haloTransform == null) throw new System.Exception("[Image] Halo no encontrado.");
+        if (radarTransform == null) throw new System.Exception("[Image] Radar no encontrado.");
+
+        CanvasGroup radarGroup = radarTransform.GetComponent<CanvasGroup>();
+        if (radarGroup == null)
+            radarGroup = radarTransform.gameObject.AddComponent<CanvasGroup>();
+
+        radarGroup.alpha = 1f;
+        radarGroup.interactable = false;
+        radarGroup.blocksRaycasts = false;
+        EditorUtility.SetDirty(radarGroup);
+
+        Transform radarFondoTransform = null;
+        foreach (Transform t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (t.name == "[Panel] Radar" && t.parent != null && t.parent.name == "Canvas (Holobox)") { radarFondoTransform = t; break; }
+
+        if (radarFondoTransform == null) throw new System.Exception("[Panel] Radar (fondo) no encontrado.");
+
+        CanvasGroup radarFondoGroup = radarFondoTransform.GetComponent<CanvasGroup>();
+        if (radarFondoGroup == null)
+            radarFondoGroup = radarFondoTransform.gameObject.AddComponent<CanvasGroup>();
+
+        radarFondoGroup.alpha = 1f;
+        radarFondoGroup.interactable = false;
+        radarFondoGroup.blocksRaycasts = false;
+        EditorUtility.SetDirty(radarFondoGroup);
+
         // Textos
         Transform titulo = cloneTransform.Find("[Panel] Titulo/[Text] Titulo");
         if (titulo != null)
@@ -137,6 +193,13 @@ public static class BuildAltaPresionEnfermedades
 
         for (int i = 0; i < etapas.Count; i++)
             lista.GetArrayElementAtIndex(i).objectReferenceValue = etapas[i];
+
+        so.FindProperty("halo").objectReferenceValue = haloTransform.GetComponent<Graphic>();
+        so.FindProperty("radar").objectReferenceValue = radarGroup;
+        so.FindProperty("radarFondo").objectReferenceValue = radarFondoGroup;
+        so.FindProperty("mapaBase").objectReferenceValue = imagenBase;
+        so.FindProperty("mapaCaribe").objectReferenceValue = imagenCaribe;
+        so.FindProperty("mapaLlanos").objectReferenceValue = imagenLlanos;
 
         so.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(handler);
@@ -180,6 +243,47 @@ public static class BuildAltaPresionEnfermedades
         AssetDatabase.SaveAssets();
 
         return "Detalle Alta presión de enfermedades creado (subida desde el piso + fundido entre etapas).";
+    }
+
+    private static Image CrearMapa(string name, Transform parent, Sprite sprite, float x, float y, float w, float h)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        go.layer = 5;
+        go.transform.SetParent(parent, false);
+
+        Image image = go.GetComponent<Image>();
+        image.sprite = sprite;
+        image.type = Image.Type.Simple;
+        image.preserveAspect = false;
+        image.raycastTarget = false;
+        image.color = new Color(1f, 1f, 1f, 0f);
+
+        Place(image.rectTransform, x, y, w, h);
+        return image;
+    }
+
+    /// <summary>Escala el mapa de la zona con la escala del mapa base y lo alinea arriba-izquierda.</summary>
+    private static void AlinearConBase(RectTransform destino, RectTransform baseRect, Sprite sprite)
+    {
+        float baseWidth = baseRect.sizeDelta.x;
+        float baseHeight = baseRect.sizeDelta.y;
+
+        Sprite baseSprite = baseRect.GetComponent<Image>().sprite;
+        float escala = Mathf.Min(baseWidth / baseSprite.rect.width, baseHeight / baseSprite.rect.height);
+
+        Vector2 nuevo = new Vector2(sprite.rect.width * escala, sprite.rect.height * escala);
+
+        Vector2 topLeft = new Vector2(
+            baseRect.anchoredPosition.x - baseWidth * 0.5f,
+            baseRect.anchoredPosition.y + baseHeight * 0.5f);
+
+        destino.sizeDelta = nuevo;
+        destino.anchoredPosition = new Vector2(
+            topLeft.x + nuevo.x * 0.5f,
+            topLeft.y - nuevo.y * 0.5f);
+        destino.localScale = Vector3.one;
+
+        EditorUtility.SetDirty(destino);
     }
 
     private static void Borrar(Transform root, string path)

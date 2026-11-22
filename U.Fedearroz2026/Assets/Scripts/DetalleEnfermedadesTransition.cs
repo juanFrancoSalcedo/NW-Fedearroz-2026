@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Transicion del detalle de "Alta presión de enfermedades": las plantas gemelas suben
-/// desde el piso y luego se van fundiendo entre las distintas etapas.
+/// desde el piso, se funden entre etapas y despues aparece el mapa por zonas.
 /// </summary>
 public class DetalleEnfermedadesTransition : MonoBehaviour
 {
@@ -29,7 +29,40 @@ public class DetalleEnfermedadesTransition : MonoBehaviour
     [Tooltip("Duracion del fundido cruzado entre etapas.")]
     [SerializeField] private float duracionCruce = 0.7f;
 
+    [Header("Mapa (fase 2)")]
+    [Tooltip("Circulo blanco que se apaga para dejar ver la tarjeta limpia.")]
+    [SerializeField] private Graphic halo;
+
+    [Tooltip("Radar del detalle con sus lineas.")]
+    [SerializeField] private CanvasGroup radar;
+
+    [Tooltip("Radar de fondo del canvas, visible a traves de la tarjeta semitransparente.")]
+    [SerializeField] private CanvasGroup radarFondo;
+
+    [SerializeField] private Image mapaBase;
+    [SerializeField] private Image mapaCaribe;
+    [SerializeField] private Image mapaLlanos;
+
+    [Tooltip("Segundos tras la ultima etapa antes de empezar a apagar las plantas.")]
+    [SerializeField] private float esperaAntesDeMapa = 5f;
+
+    [Tooltip("Duracion del apagado de plantas, circulo y radar.")]
+    [SerializeField] private float duracionApagado = 0.8f;
+
+    [Tooltip("Pausa antes de que aparezca el mapa base.")]
+    [SerializeField] private float retardoMapa = 0.2f;
+
+    [Tooltip("Duracion del fundido de cada mapa.")]
+    [SerializeField] private float duracionMapa = 0.7f;
+
+    [Tooltip("Segundos que se muestra el mapa con la Zona Caribe antes de agregar los Llanos.")]
+    [SerializeField] private float esperaZonaCaribe = 2.5f;
+
+    [Tooltip("Segundos que se mantiene el mapa final.")]
+    [SerializeField] private float esperaZonaLlanos = 2.5f;
+
     private readonly List<Vector2> posiciones = new List<Vector2>();
+    private Color colorInicialHalo = Color.white;
     private bool cacheado;
     private Coroutine rutina;
 
@@ -51,6 +84,13 @@ public class DetalleEnfermedadesTransition : MonoBehaviour
             StopCoroutine(rutina);
 
         rutina = null;
+
+        // El radar de fondo es compartido por el canvas: se restaura al cerrar el detalle.
+        if (radarFondo != null)
+        {
+            radarFondo.DOKill();
+            radarFondo.alpha = 1f;
+        }
     }
 
     /// <summary>Vuelve a reproducir la transicion desde el inicio (boton de reinicio).</summary>
@@ -76,6 +116,9 @@ public class DetalleEnfermedadesTransition : MonoBehaviour
         foreach (Image etapa in etapas)
             posiciones.Add(etapa != null ? etapa.rectTransform.anchoredPosition : Vector2.zero);
 
+        if (halo != null)
+            colorInicialHalo = halo.color;
+
         cacheado = true;
     }
 
@@ -100,6 +143,25 @@ public class DetalleEnfermedadesTransition : MonoBehaviour
 
         if (etapas.Count > 0 && etapas[0] != null && posiciones.Count > 0)
             etapas[0].rectTransform.anchoredPosition = posiciones[0] - new Vector2(0f, alturaRise);
+
+        if (halo != null)
+            halo.color = colorInicialHalo;
+
+        if (radar != null)
+        {
+            radar.DOKill();
+            radar.alpha = 1f;
+        }
+
+        if (radarFondo != null)
+        {
+            radarFondo.DOKill();
+            radarFondo.alpha = 1f;
+        }
+
+        SetMapaAlpha(mapaBase, 0f);
+        SetMapaAlpha(mapaCaribe, 0f);
+        SetMapaAlpha(mapaLlanos, 0f);
     }
 
     private IEnumerator Reproducir()
@@ -134,6 +196,53 @@ public class DetalleEnfermedadesTransition : MonoBehaviour
             yield return new WaitForSeconds(duracionCruce);
         }
 
+        // Pausa de lectura y paso al mapa.
+        yield return new WaitForSeconds(esperaAntesDeMapa);
+
+        ApagarPlantasYCirculo();
+
+        yield return new WaitForSeconds(duracionApagado + retardoMapa);
+
+        if (mapaBase != null)
+            mapaBase.DOFade(1f, duracionMapa).SetEase(Ease.InOutQuad);
+
+        yield return new WaitForSeconds(duracionMapa + esperaZonaCaribe);
+
+        if (mapaCaribe != null)
+            mapaCaribe.DOFade(1f, duracionMapa).SetEase(Ease.InOutQuad);
+
+        yield return new WaitForSeconds(duracionMapa + esperaZonaLlanos);
+
+        if (mapaLlanos != null)
+            mapaLlanos.DOFade(1f, duracionMapa).SetEase(Ease.InOutQuad);
+
         rutina = null;
+    }
+
+    private void ApagarPlantasYCirculo()
+    {
+        foreach (Image etapa in etapas)
+            if (etapa != null)
+                etapa.DOFade(0f, duracionApagado).SetEase(Ease.InOutQuad);
+
+        if (halo != null)
+            halo.DOFade(0f, duracionApagado).SetEase(Ease.InOutQuad);
+
+        if (radar != null)
+            radar.DOFade(0f, duracionApagado).SetEase(Ease.InOutQuad);
+
+        if (radarFondo != null)
+            radarFondo.DOFade(0f, duracionApagado).SetEase(Ease.InOutQuad);
+    }
+
+    private static void SetMapaAlpha(Image mapa, float alpha)
+    {
+        if (mapa == null)
+            return;
+
+        mapa.DOKill();
+        Color color = mapa.color;
+        color.a = alpha;
+        mapa.color = color;
     }
 }
