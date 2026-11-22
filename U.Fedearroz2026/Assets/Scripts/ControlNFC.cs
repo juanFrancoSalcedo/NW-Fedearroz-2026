@@ -35,6 +35,13 @@ public class ControlNFC : MonoBehaviour
     [Tooltip("Se muestra cuando no hay ninguna tarjeta NFC detectada")]
     public GameObject contenidoPorDefecto;
 
+    [Header("Admin NFC (persistencia)")]
+    [Tooltip("Clave del proyecto en NfcAdminStore: holobox")]
+    [SerializeField] private string proyecto = "holobox";
+
+    [Tooltip("Aceptar lecturas numéricas como índice de tarjeta (compatibilidad). Dejar apagado.")]
+    [SerializeField] private bool permitirIndice = false;
+
     [Header("Reemplazo de tarjetas (evento)")]
     [Tooltip("Evento opcional para mostrar mensajes de estado en un Text de la UI")]
     public UnityEvent<string> alCambiarEstado;
@@ -59,13 +66,8 @@ public class ControlNFC : MonoBehaviour
 
     void Start()
     {
-        // Aplicar reemplazos guardados en sesiones anteriores (sobreviven al cerrar la app)
-        for (int i = 0; i < tarjetas.Count; i++)
-        {
-            string guardado = PlayerPrefs.GetString("nfc_uid_" + i, "");
-            if (!string.IsNullOrEmpty(guardado))
-                tarjetas[i].uid = guardado;
-        }
+        // Aplicar los UID configurados desde el Admin NFC (sobreviven a cerrar la app)
+        AplicarAdmin();
 
         porUid = new Dictionary<string, int>();
         for (int i = 0; i < tarjetas.Count; i++)
@@ -77,6 +79,46 @@ public class ControlNFC : MonoBehaviour
                 tarjeta.contenido.SetActive(false);
 
         MostrarContenidoPorDefecto();
+    }
+
+    /// <summary>
+    /// UID efectivo de cada tarjeta: primero NfcAdminStore (Admin NFC), después el
+    /// reemplazo legacy (PlayerPrefs "nfc_uid_i", se importa una sola vez).
+    /// </summary>
+    void AplicarAdmin()
+    {
+        string claveMigracion = "nfc.admin.migrado." + proyecto;
+        bool migrar = PlayerPrefs.GetInt(claveMigracion, 0) == 0;
+
+        for (int i = 0; i < tarjetas.Count; i++)
+        {
+            TarjetaNFC tarjeta = tarjetas[i];
+            if (tarjeta == null)
+                continue;
+
+            string admin = NfcAdminStore.GetUid(proyecto, tarjeta.nombre);
+            if (!string.IsNullOrEmpty(admin))
+            {
+                tarjeta.uid = admin;
+                continue;
+            }
+
+            if (!migrar)
+                continue;
+
+            string legacy = PlayerPrefs.GetString("nfc_uid_" + i, "");
+            if (string.IsNullOrEmpty(legacy))
+                continue;
+
+            tarjeta.uid = legacy;
+            NfcAdminStore.SetUid(proyecto, tarjeta.nombre, legacy);
+        }
+
+        if (migrar)
+        {
+            PlayerPrefs.SetInt(claveMigracion, 1);
+            PlayerPrefs.Save();
+        }
     }
 
     void Update()
@@ -168,6 +210,8 @@ public class ControlNFC : MonoBehaviour
         PlayerPrefs.SetString("nfc_uid_" + slotPendiente, nuevoUid);
         PlayerPrefs.Save();
 
+        NfcAdminStore.SetUid(proyecto, tarjetas[slotPendiente].nombre, nuevoUid);
+
         alCambiarEstado?.Invoke($"Listo: \"{tarjetas[slotPendiente].nombre}\" ahora usa {nuevoUid}");
         slotPendiente = -1;
     }
@@ -210,7 +254,7 @@ public class ControlNFC : MonoBehaviour
             return;
         }
 
-        if (int.TryParse(normalizado, out int indiceNumerico) && indiceNumerico >= 0 && indiceNumerico < tarjetas.Count)
+        if (permitirIndice && int.TryParse(normalizado, out int indiceNumerico) && indiceNumerico >= 0 && indiceNumerico < tarjetas.Count)
         {
             Activar(indiceNumerico);
             string uid = tarjetas[indiceNumerico].uid;

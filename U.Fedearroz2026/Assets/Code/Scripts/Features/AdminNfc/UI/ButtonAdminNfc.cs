@@ -1,0 +1,120 @@
+using B_Extensions;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// Botón discreto que abre la escena de administración NFC tras varios clicks seguidos.
+/// El primer click no cambia nada; a partir del segundo el botón se tiñe levemente
+/// para confirmar el progreso y, al completar los clicks, hace un pulso corto y carga el admin.
+/// </summary>
+public class ButtonAdminNfc : BaseButtonAttendant
+{
+    [Header("Acceso")]
+    [Tooltip("Clicks seguidos necesarios para entrar al admin.")]
+    [SerializeField] private int clicksNecesarios = 3;
+
+    [Tooltip("Si pasa este tiempo sin un click nuevo, se reinicia el contador.")]
+    [SerializeField] private float ventanaSegundos = 2f;
+
+    [Tooltip("Ruta de la escena admin (con o sin .unity).")]
+    [SerializeField] private string escenaAdmin = string.Empty;
+
+    [Tooltip("Escena a la que vuelve el admin si no se registró el origen.")]
+    [SerializeField] private string escenaOrigenPorDefecto = string.Empty;
+
+    [Header("Feedback (colores de la paleta)")]
+    [SerializeField] private Image fondo;
+
+    [Tooltip("Reposo: casi invisible. #00FF96 con alfa bajo.")]
+    [SerializeField] private Color colorReposo = new Color32(0, 255, 150, 22);
+
+    [Tooltip("Desde el segundo click: un poco más visible.")]
+    [SerializeField] private Color colorProgreso = new Color32(0, 255, 150, 110);
+
+    [Tooltip("Pulso de confirmación antes de cargar la escena.")]
+    [SerializeField] private Color colorConfirmacion = new Color32(60, 159, 190, 190);
+
+    [Tooltip("Qué tan rápido se acerca al color objetivo.")]
+    [SerializeField] private float velocidadTinte = 8f;
+
+    [Tooltip("Duración del pulso de confirmación.")]
+    [SerializeField] private float duracionConfirmacion = 0.15f;
+
+    private int clicks;
+    private float ultimoClick = -100f;
+    private Color objetivo;
+    private bool confirmando;
+    private float inicioConfirmacion;
+
+    private void OnEnable()
+    {
+        if (fondo == null)
+            fondo = GetComponent<Image>();
+
+        clicks = 0;
+        confirmando = false;
+        objetivo = colorReposo;
+
+        if (fondo != null)
+            fondo.color = colorReposo;
+
+        buttonComponent.onClick.RemoveListener(RegistrarClick);
+        buttonComponent.onClick.AddListener(RegistrarClick);
+    }
+
+    private void OnDisable()
+    {
+        buttonComponent.onClick.RemoveListener(RegistrarClick);
+        clicks = 0;
+        confirmando = false;
+    }
+
+    private void Update()
+    {
+        if (fondo == null)
+            return;
+
+        if (confirmando)
+        {
+            if (Time.unscaledTime - inicioConfirmacion >= duracionConfirmacion)
+            {
+                confirmando = false;
+                NfcAdminRouter.Abrir(escenaAdmin);
+                return;
+            }
+        }
+        else if (clicks > 0 && Time.unscaledTime - ultimoClick > ventanaSegundos)
+        {
+            clicks = 0;
+            objetivo = colorReposo;
+        }
+
+        fondo.color = Color.Lerp(fondo.color, objetivo, Time.unscaledDeltaTime * velocidadTinte);
+    }
+
+    /// <summary>OnClick. También se puede invocar desde una prueba automatizada.</summary>
+    public void RegistrarClick()
+    {
+        if (confirmando)
+            return;
+
+        float ahora = Time.unscaledTime;
+
+        if (clicks > 0 && ahora - ultimoClick > ventanaSegundos)
+            clicks = 0;
+
+        ultimoClick = ahora;
+        clicks++;
+
+        if (clicks >= clicksNecesarios)
+        {
+            clicks = 0;
+            confirmando = true;
+            inicioConfirmacion = ahora;
+            objetivo = colorConfirmacion;
+            return;
+        }
+
+        objetivo = colorProgreso;
+    }
+}

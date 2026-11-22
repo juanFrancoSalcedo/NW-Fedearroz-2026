@@ -10,6 +10,8 @@ namespace FedeArroz.EditorTools
     {
         private const string RuletaScenePath = "Assets/Level/Scenes/Ruleta.unity";
         private const string HoloboxScenePath = "Assets/Level/Scenes/Holobox.unity";
+        private const string AdminHoloboxScenePath = "Assets/Level/Scenes/AdminHolobox.unity";
+        private const string AdminRuletaScenePath = "Assets/Level/Scenes/AdminRuleta.unity";
 
         [MenuItem("Build Configure Ruleta/Ruleta (Android)", false, 1)]
         public static void ConfigureRuleta()
@@ -43,15 +45,31 @@ namespace FedeArroz.EditorTools
 
             EnsureScene(scenes, RuletaScenePath);
             EnsureScene(scenes, HoloboxScenePath);
+            EnsureScene(scenes, AdminHoloboxScenePath);
+            EnsureScene(scenes, AdminRuletaScenePath);
 
-            List<EditorBuildSettingsScene> result = new List<EditorBuildSettingsScene>(scenes.Count);
+            string otraExperiencia = targetScenePath == RuletaScenePath ? HoloboxScenePath : RuletaScenePath;
+
+            // La escena de la experiencia va primera (escena de arranque); las admins viajan
+            // siempre en el build (APK y EXE) para poder configurar las tarjetas en campo.
+            List<EditorBuildSettingsScene> result = new List<EditorBuildSettingsScene>(scenes.Count)
+            {
+                new EditorBuildSettingsScene(targetScenePath, true)
+            };
 
             foreach (EditorBuildSettingsScene scene in scenes)
             {
-                if (scene.path == RuletaScenePath || scene.path == HoloboxScenePath)
-                    result.Add(new EditorBuildSettingsScene(scene.path, scene.path == targetScenePath));
+                if (scene.path == targetScenePath)
+                    continue;
+
+                bool esAdmin = scene.path == AdminHoloboxScenePath || scene.path == AdminRuletaScenePath;
+
+                if (esAdmin)
+                    result.Add(new EditorBuildSettingsScene(scene.path, true));
+                else if (scene.path == otraExperiencia)
+                    result.Add(new EditorBuildSettingsScene(scene.path, false));
                 else
-                    result.Add(scene);
+                    result.Add(new EditorBuildSettingsScene(scene.path, scene.enabled));
             }
 
             EditorBuildSettings.scenes = result.ToArray();

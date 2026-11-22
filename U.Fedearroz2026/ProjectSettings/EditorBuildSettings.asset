@@ -14,6 +14,12 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Level/Scenes/RuletaVR.unity
     guid: 527392c83b398874e8f247ce1a60008e
+  - enabled: 1
+    path: Assets/Level/Scenes/AdminHolobox.unity
+    guid: 968b1355b833736499ab05bdd1c0e4da
+  - enabled: 1
+    path: Assets/Level/Scenes/AdminRuleta.unity
+    guid: 4136b016c19f9b540988144ccb9a37d2
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: e51ad8942f0b3734a992d834db072c61, type: 2}
