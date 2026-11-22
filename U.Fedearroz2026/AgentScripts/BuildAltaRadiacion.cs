@@ -82,12 +82,24 @@ public static class BuildAltaRadiacion
             EditorUtility.SetDirty(rect);
         }
 
-        // Mapa final: solo Zona Caribe
+        // Mapa final: solo Zona Caribe (mismo lienzo que el mapa base, misma geometria)
         Transform mapa = cloneTransform.Find("[Panel] Contenido/[Panel] Mapa/[Image] Mapa Zona Llanos");
+        Transform mapaBase = cloneTransform.Find("[Panel] Contenido/[Panel] Mapa/[Image] Mapa Colombia");
+
         if (mapa != null)
         {
             mapa.name = "[Image] Mapa Zona Caribe";
             mapa.GetComponent<Image>().sprite = zonaCaribe;
+
+            if (mapaBase != null)
+            {
+                RectTransform rect = (RectTransform)mapa;
+                RectTransform baseRect = (RectTransform)mapaBase;
+                rect.sizeDelta = baseRect.sizeDelta;
+                rect.anchoredPosition = baseRect.anchoredPosition;
+                rect.localScale = baseRect.localScale;
+                EditorUtility.SetDirty(rect);
+            }
         }
 
         // Textos
