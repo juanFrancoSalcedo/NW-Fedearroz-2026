@@ -13,6 +13,7 @@ public class Target2DetailController : MonoBehaviour
     [SerializeField] private GameObject detailBajaTemperatura;
     [SerializeField] private GameObject detailAltaRadiacion;
     [SerializeField] private GameObject detailBajaRadiacion;
+    [SerializeField] private GameObject detailAltaPresionEnfermedades;
     [SerializeField] private GameObject detailBeneficio;
 
     private void OnEnable()
@@ -44,6 +45,12 @@ public class Target2DetailController : MonoBehaviour
         Abrir(detailBajaRadiacion);
     }
 
+    /// <summary>Abre el detalle de "Alta presión de enfermedades".</summary>
+    public void AbrirAltaPresionEnfermedades()
+    {
+        Abrir(detailAltaPresionEnfermedades);
+    }
+
     /// <summary>Abre la pantalla de beneficios (MockUp2.1).</summary>
     public void AbrirBeneficio()
     {
@@ -72,6 +79,9 @@ public class Target2DetailController : MonoBehaviour
         if (detailBajaRadiacion != null)
             detailBajaRadiacion.SetActive(detail == detailBajaRadiacion);
 
+        if (detailAltaPresionEnfermedades != null)
+            detailAltaPresionEnfermedades.SetActive(detail == detailAltaPresionEnfermedades);
+
         if (detailBeneficio != null)
             detailBeneficio.SetActive(detail == detailBeneficio);
 
@@ -95,6 +105,9 @@ public class Target2DetailController : MonoBehaviour
 
         if (detailBajaRadiacion != null)
             detailBajaRadiacion.SetActive(false);
+
+        if (detailAltaPresionEnfermedades != null)
+            detailAltaPresionEnfermedades.SetActive(false);
 
         if (detailBeneficio != null)
             detailBeneficio.SetActive(false);
