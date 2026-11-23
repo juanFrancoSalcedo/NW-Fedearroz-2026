@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
@@ -235,13 +236,16 @@ public class ControlNFC : MonoBehaviour
         // Modo reemplazo: cualquier tarjeta que se acerque se convierte en la nueva
         if (slotPendiente >= 0)
         {
+            int slot = slotPendiente;
             ReemplazarTarjeta(normalizado);
+            Debug.Log($"[NFC] UID={normalizado} → REEMPLAZO en {Describir(slot)}");
             return;
         }
 
         if (porUid != null && porUid.TryGetValue(normalizado, out int idx))
         {
             Activar(idx);
+            Debug.Log($"[NFC] UID={normalizado} → {Describir(idx)}");
             return;
         }
 
@@ -251,6 +255,7 @@ public class ControlNFC : MonoBehaviour
             int indice = tarjetas.IndexOf(compo);
             NfcService.NotifyTag(new NfcModel(normalizado, compo.nombre));
             Activar(indice);
+            Debug.Log($"[NFC] UID={normalizado} → {Describir(indice)}");
             return;
         }
 
@@ -259,10 +264,19 @@ public class ControlNFC : MonoBehaviour
             Activar(indiceNumerico);
             string uid = tarjetas[indiceNumerico].uid;
             NfcService.NotifyTag(new NfcModel(string.IsNullOrEmpty(uid) ? normalizado : uid, (indiceNumerico + 1).ToString()));
+            Debug.Log($"[NFC] Lectura={normalizado} → ÍNDICE {Describir(indiceNumerico)}");
             return;
         }
 
-        Debug.LogWarning($"[NFC] Tarjeta no registrada: {normalizado}");
+        Debug.LogWarning($"[NFC] UID={normalizado} → NO REGISTRADA");
+    }
+
+    private string Describir(int indice)
+    {
+        if (indice < 0 || indice >= tarjetas.Count)
+            return "?";
+
+        return "Target " + (indice + 1) + " · " + tarjetas[indice].nombre;
     }
 
     // Lo llama NFCReaderAndroid, que ya emitió NfcService.NotifyTag con el contenido NDEF.
@@ -276,17 +290,21 @@ public class ControlNFC : MonoBehaviour
         // Modo reemplazo: la tarjeta nueva se registra en el slot pendiente
         if (slotPendiente >= 0)
         {
+            int slot = slotPendiente;
             ReemplazarTarjeta(normalizado);
+            Debug.Log($"[NFC] (Android) UID={normalizado} → REEMPLAZO en {Describir(slot)}");
             return;
         }
 
         if (porUid != null && porUid.TryGetValue(normalizado, out int idx))
         {
-            Debug.Log($"[NFC] Detectada: {tarjetas[idx].nombre}");
             Activar(idx);
+            Debug.Log($"[NFC] (Android) UID={normalizado} → {Describir(idx)}");
         }
         else
-            Debug.LogWarning($"[NFC] Tarjeta no registrada: {uid}");
+        {
+            Debug.LogWarning($"[NFC] (Android) UID={normalizado} → NO REGISTRADA");
+        }
     }
 
     public void MostrarContenidoPorDefecto()
