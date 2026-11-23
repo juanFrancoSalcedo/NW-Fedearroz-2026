@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -54,6 +55,20 @@ public static class BuildIntroTarget2
         Sprite raySprite = AssetDatabase.LoadAssetAtPath<Sprite>(RaySprite);
         if (raySprite == null) throw new System.Exception("No se pudo cargar Ray light.png");
 
+        Sprite cuadroSprite = AssetDatabase.LoadAssetAtPath<Sprite>(
+            "Assets/Art/2D/UI/Holobox/Generated/Cuadro fondo Opaque.png");
+        Sprite haloSprite = AssetDatabase.LoadAssetAtPath<Sprite>(
+            "Assets/Art/2D/UI/Holobox/Generated/Halo Beneficio.png");
+        Sprite etiquetaSprite = AssetDatabase.LoadAssetAtPath<Sprite>(
+            "Assets/Art/2D/UI/Holobox/Generated/Etiqueta Beneficio.png");
+        TMP_FontAsset fuente = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
+            "Assets/ExternalAssets/TextMesh Pro/Resources/Fonts & Materials/Roboto-Bold SDF.asset");
+
+        if (cuadroSprite == null || haloSprite == null || etiquetaSprite == null)
+            throw new System.Exception("Faltan sprites de cuadro/halo/etiqueta.");
+        if (fuente == null)
+            throw new System.Exception("Falta la fuente Roboto-Bold.");
+
         // Limpieza (idempotente)
         Transform viejoIntro = panelTarget.Find("[Screen] Intro Target 2");
         if (viejoIntro != null) UnityEngine.Object.DestroyImmediate(viejoIntro.gameObject);
@@ -74,6 +89,26 @@ public static class BuildIntroTarget2
         introRt.offsetMax = Vector2.zero;
         introRt.anchoredPosition = Vector2.zero;
         introRt.localScale = Vector3.one;
+
+        // Cuadro de fondo
+        GameObject cuadroGo = new GameObject("[Image] Cuadro Fondo",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        cuadroGo.layer = 5;
+        cuadroGo.transform.SetParent(introGo.transform, false);
+
+        Image cuadroImg = cuadroGo.GetComponent<Image>();
+        cuadroImg.sprite = cuadroSprite;
+        cuadroImg.type = Image.Type.Sliced;
+        cuadroImg.color = Color.white;
+        cuadroImg.raycastTarget = false;
+
+        RectTransform cuadroRt = (RectTransform)cuadroGo.transform;
+        cuadroRt.anchorMin = new Vector2(0.5f, 0.5f);
+        cuadroRt.anchorMax = new Vector2(0.5f, 0.5f);
+        cuadroRt.pivot = new Vector2(0.5f, 0.5f);
+        cuadroRt.sizeDelta = new Vector2(895f, 1040f);
+        cuadroRt.anchoredPosition = new Vector2(0f, -20f);
+        cuadroRt.localScale = Vector3.one;
 
         // Rayo
         GameObject rayoGo = new GameObject("[Image] Rayo Luz",
@@ -98,6 +133,25 @@ public static class BuildIntroTarget2
         rayoGrupo.alpha = 0f;
         rayoGrupo.interactable = false;
         rayoGrupo.blocksRaycasts = false;
+
+        // Halo (círculo blanco)
+        GameObject haloGo = new GameObject("[Image] Halo",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        haloGo.layer = 5;
+        haloGo.transform.SetParent(introGo.transform, false);
+
+        Image haloImg = haloGo.GetComponent<Image>();
+        haloImg.sprite = haloSprite;
+        haloImg.color = Color.white;
+        haloImg.raycastTarget = false;
+
+        RectTransform haloRt = (RectTransform)haloGo.transform;
+        haloRt.anchorMin = new Vector2(0.5f, 0.5f);
+        haloRt.anchorMax = new Vector2(0.5f, 0.5f);
+        haloRt.pivot = new Vector2(0.5f, 0.5f);
+        haloRt.sizeDelta = new Vector2(840f, 840f);
+        haloRt.anchoredPosition = new Vector2(0f, 20f);
+        haloRt.localScale = Vector3.one;
 
         // Marcos
         List<RectTransform> objetos = new List<RectTransform>();
@@ -133,6 +187,96 @@ public static class BuildIntroTarget2
             objetos.Add(rt);
             EditorUtility.SetDirty(img);
         }
+
+        // Etiquetas verdes (aparecen después de la órbita)
+        string[] textosEtiquetas =
+        {
+            "Reserva de diversidad",
+            "Nuevas plagas y enfermedades",
+            "Más personas que alimentar",
+            "Clima cambiante"
+        };
+
+        Vector2[] posicionesEtiquetas =
+        {
+            new Vector2(200f, -440f),
+            new Vector2(300f, -160f),
+            new Vector2(-300f, -160f),
+            new Vector2(-200f, -440f)
+        };
+
+        List<CanvasGroup> gruposEtiquetas = new List<CanvasGroup>();
+
+        for (int i = 0; i < textosEtiquetas.Length; i++)
+        {
+            GameObject etiquetaGo = new GameObject("[Image] Etiqueta " + (i + 1),
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup));
+            etiquetaGo.layer = 5;
+            etiquetaGo.transform.SetParent(introGo.transform, false);
+
+            Image etiquetaImg = etiquetaGo.GetComponent<Image>();
+            etiquetaImg.sprite = etiquetaSprite;
+            etiquetaImg.type = Image.Type.Simple;
+            etiquetaImg.color = Color.white;
+            etiquetaImg.raycastTarget = false;
+
+            RectTransform etiquetaRt = (RectTransform)etiquetaGo.transform;
+            etiquetaRt.anchorMin = new Vector2(0.5f, 0.5f);
+            etiquetaRt.anchorMax = new Vector2(0.5f, 0.5f);
+            etiquetaRt.pivot = new Vector2(0.5f, 0.5f);
+            etiquetaRt.sizeDelta = new Vector2(360f, 62f);
+            etiquetaRt.anchoredPosition = posicionesEtiquetas[i];
+            etiquetaRt.localScale = Vector3.one;
+
+            GameObject textoGo = new GameObject("[Text] Label",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            textoGo.layer = 5;
+            textoGo.transform.SetParent(etiquetaGo.transform, false);
+
+            TextMeshProUGUI texto = textoGo.GetComponent<TextMeshProUGUI>();
+            texto.font = fuente;
+            texto.fontSize = 22f;
+            texto.enableAutoSizing = true;
+            texto.fontSizeMin = 14f;
+            texto.fontSizeMax = 22f;
+            texto.color = new Color(0.031f, 0.078f, 0.031f, 1f);
+            texto.alignment = TextAlignmentOptions.Center;
+            texto.text = textosEtiquetas[i];
+            texto.raycastTarget = false;
+            texto.overflowMode = TextOverflowModes.Overflow;
+            texto.textWrappingMode = TextWrappingModes.NoWrap;
+
+            RectTransform textoRt = texto.rectTransform;
+            textoRt.anchorMin = Vector2.zero;
+            textoRt.anchorMax = Vector2.one;
+            textoRt.offsetMin = new Vector2(16f, 0f);
+            textoRt.offsetMax = new Vector2(-16f, 0f);
+            textoRt.anchoredPosition = Vector2.zero;
+
+            CanvasGroup grupoEtiqueta = etiquetaGo.GetComponent<CanvasGroup>();
+            grupoEtiqueta.alpha = 0f;
+            grupoEtiqueta.interactable = false;
+            grupoEtiqueta.blocksRaycasts = false;
+
+            gruposEtiquetas.Add(grupoEtiqueta);
+            EditorUtility.SetDirty(etiquetaImg);
+            EditorUtility.SetDirty(texto);
+        }
+
+        IntroTarget2Labels animadorEtiquetas = introGo.AddComponent<IntroTarget2Labels>();
+        SerializedObject soEtiquetas = new SerializedObject(animadorEtiquetas);
+        SerializedProperty listaEtiquetas = soEtiquetas.FindProperty("etiquetas");
+        listaEtiquetas.arraySize = gruposEtiquetas.Count;
+        for (int i = 0; i < gruposEtiquetas.Count; i++)
+            listaEtiquetas.GetArrayElementAtIndex(i).objectReferenceValue = gruposEtiquetas[i];
+
+        soEtiquetas.FindProperty("retardo").floatValue = 5.8f;
+        soEtiquetas.FindProperty("duracionFade").floatValue = 0.35f;
+        soEtiquetas.FindProperty("separacion").floatValue = 0.2f;
+        soEtiquetas.FindProperty("tiempoVisible").floatValue = 8.5f;
+        soEtiquetas.ApplyModifiedPropertiesWithoutUndo();
+
+        EditorUtility.SetDirty(animadorEtiquetas);
 
         introGo.SetActive(false);
 
