@@ -29,6 +29,16 @@ public class DetalleEnfermedadesTransition : MonoBehaviour
     [Tooltip("Duracion del fundido cruzado entre etapas.")]
     [SerializeField] private float duracionCruce = 0.7f;
 
+    [Header("Variedades")]
+    [Tooltip("Contenedor con las variedades recomendadas.")]
+    [SerializeField] private CanvasGroup variedades;
+
+    [Tooltip("Pausa tras la ultima etapa antes de mostrar el contenedor.")]
+    [SerializeField] private float retardoVariedades = 0.6f;
+
+    [Tooltip("Duracion del fade/pop del contenedor.")]
+    [SerializeField] private float duracionVariedades = 0.45f;
+
     [Header("Mapa (fase 2)")]
     [Tooltip("Circulo blanco que se apaga para dejar ver la tarjeta limpia.")]
     [SerializeField] private Graphic halo;
@@ -144,6 +154,14 @@ public class DetalleEnfermedadesTransition : MonoBehaviour
         if (etapas.Count > 0 && etapas[0] != null && posiciones.Count > 0)
             etapas[0].rectTransform.anchoredPosition = posiciones[0] - new Vector2(0f, alturaRise);
 
+        if (variedades != null)
+        {
+            variedades.DOKill();
+            variedades.alpha = 0f;
+            variedades.transform.localScale = Vector3.one * 0.9f;
+            variedades.gameObject.SetActive(false);
+        }
+
         if (halo != null)
             halo.color = colorInicialHalo;
 
@@ -196,7 +214,10 @@ public class DetalleEnfermedadesTransition : MonoBehaviour
             yield return new WaitForSeconds(duracionCruce);
         }
 
-        // Pausa de lectura y paso al mapa.
+        // Contenedor de variedades y pausa de lectura antes del mapa.
+        yield return new WaitForSeconds(retardoVariedades);
+        RevelarVariedades();
+
         yield return new WaitForSeconds(esperaAntesDeMapa);
 
         ApagarPlantasYCirculo();
@@ -219,11 +240,27 @@ public class DetalleEnfermedadesTransition : MonoBehaviour
         rutina = null;
     }
 
+    private void RevelarVariedades()
+    {
+        if (variedades == null)
+            return;
+
+        variedades.gameObject.SetActive(true);
+        variedades.alpha = 0f;
+        variedades.transform.localScale = Vector3.one * 0.9f;
+
+        variedades.DOFade(1f, duracionVariedades).SetEase(Ease.OutQuad);
+        variedades.transform.DOScale(Vector3.one, duracionVariedades).SetEase(Ease.OutBack);
+    }
+
     private void ApagarPlantasYCirculo()
     {
         foreach (Image etapa in etapas)
             if (etapa != null)
                 etapa.DOFade(0f, duracionApagado).SetEase(Ease.InOutQuad);
+
+        if (variedades != null)
+            variedades.DOFade(0f, duracionApagado).SetEase(Ease.InOutQuad);
 
         if (halo != null)
             halo.DOFade(0f, duracionApagado).SetEase(Ease.InOutQuad);
