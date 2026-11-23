@@ -32,11 +32,7 @@ public static class BuildBajaPresionEnfermedades
     private const float CardW = 740f;
     private const float CardH = 250f;
 
-    private const string Variedades =
-        "Fedearroz 70, Fedearroz 2000,\n" +
-        "Fedearroz Ibis CL, FL Fedearroz Itagua,\n" +
-        "Fedearroz 75, Fl Fedearroz Llanero,\n" +
-        "Fedearroz Aramus CL..";
+    private const string Variedades = "Todas las variedades Fedearroz";
 
     private static readonly Color TituloColor = new Color32(186, 227, 212, 255);
     private static readonly Color ListaColor = new Color32(226, 250, 238, 255);
@@ -75,11 +71,10 @@ public static class BuildBajaPresionEnfermedades
 
         Transform cloneTransform = clone.transform;
 
-        // Esta pantalla no usa las etapas ni el banner inferior.
+        // Esta pantalla usa su propio panel de variedades y mapa; conserva el banner inferior.
         Borrar(cloneTransform, "[Panel] Contenido/[Panel] Plantas");
         Borrar(cloneTransform, "[Panel] Contenido/[Panel] Mapa");
         Borrar(cloneTransform, "[Panel] Contenido/[Panel] Variedades Planta");
-        Borrar(cloneTransform, "[Panel] Variedades");
         Borrar(cloneTransform, "[Handler] Transicion Enfermedades");
 
         Transform contenido = cloneTransform.Find("[Panel] Contenido");
@@ -190,8 +185,22 @@ public static class BuildBajaPresionEnfermedades
         if (descripcion != null)
         {
             descripcion.GetComponent<TMP_Text>().text =
-                "Con baja presi\u00f3n el cultivo se desarrolla sano\nEstas variedades mantienen el rendimiento";
+                "Un ambiente limpio\nUn cultivo sano y productivo";
             EditorUtility.SetDirty(descripcion);
+        }
+
+        Transform bannerTitulo = cloneTransform.Find("[Panel] Variedades/[Text] Titulo");
+        if (bannerTitulo != null)
+        {
+            bannerTitulo.GetComponent<TMP_Text>().text = "Variedades recomendadas";
+            EditorUtility.SetDirty(bannerTitulo);
+        }
+
+        Transform bannerVariedades = cloneTransform.Find("[Panel] Variedades/[Text] Variedades");
+        if (bannerVariedades != null)
+        {
+            bannerVariedades.GetComponent<TMP_Text>().text = "Pa\u00eds";
+            EditorUtility.SetDirty(bannerVariedades);
         }
 
         // Handler
