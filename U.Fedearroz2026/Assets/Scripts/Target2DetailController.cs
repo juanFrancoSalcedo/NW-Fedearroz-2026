@@ -19,7 +19,8 @@ public class Target2DetailController : MonoBehaviour
 
     private void OnEnable()
     {
-        MostrarMenu();
+        // Al entrar al Target 2 primero corre la intro; el menu se muestra al terminar el video.
+        OcultarMenu();
     }
 
     /// <summary>Abre el detalle de "Alta temperatura" (MockUp2.2).</summary>
@@ -104,6 +105,19 @@ public class Target2DetailController : MonoBehaviour
         if (menuScreen != null)
             menuScreen.SetActive(true);
 
+        OcultarDetalles();
+    }
+
+    private void OcultarMenu()
+    {
+        if (menuScreen != null)
+            menuScreen.SetActive(false);
+
+        OcultarDetalles();
+    }
+
+    private void OcultarDetalles()
+    {
         if (detailAltaTemperatura != null)
             detailAltaTemperatura.SetActive(false);
 
