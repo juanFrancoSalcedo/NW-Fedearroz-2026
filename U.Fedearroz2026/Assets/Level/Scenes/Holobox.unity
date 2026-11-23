@@ -1622,7 +1622,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Variedades recomendadas:'
+  m_text: Variedades recomendadas
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
   m_sharedMaterial: {fileID: -4351280635530870527, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
@@ -21295,7 +21295,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Fedearroz 70 \xB7 Fedearroz 75"
+  m_text: "Caribe h\xFAmedo y Llanos"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
   m_sharedMaterial: {fileID: -4351280635530870527, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
@@ -55005,9 +55005,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Fedearroz 70
-
-    Fedearroz 75'
+  m_text: "Fedearroz 70 \xB7 Fedearroz 2000\nFedearroz Ibis CL \xB7\nFL Fedearroz
+    Itagua"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
   m_sharedMaterial: {fileID: -4351280635530870527, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
@@ -55034,8 +55033,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 26
-  m_fontSizeBase: 26
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -57176,8 +57175,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "La poca luz limita la floraci\xF3n\nLas variedades tolerantes mantienen
-    el grano"
+  m_text: "Poca luz afecta el rendimiento:\nGen\xE9tica que mantiene el rendimiento
+    con poca luz."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dfaf771258b05844db819b0a9608f1c0, type: 2}
   m_sharedMaterial: {fileID: 5646831480167291481, guid: dfaf771258b05844db819b0a9608f1c0, type: 2}

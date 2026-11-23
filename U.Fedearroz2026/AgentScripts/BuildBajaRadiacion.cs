@@ -61,6 +61,10 @@ public static class BuildBajaRadiacion
             cuadro.GetComponent<Image>().sprite = fondoNite;
         }
 
+        Transform mapaPanel = cloneTransform.Find("[Panel] Contenido/[Panel] Mapa");
+        if (mapaPanel != null)
+            mapaPanel.gameObject.SetActive(true);
+
         // Medidor de radiacion baja (misma posicion y tamano)
         Transform medidorTransform = cloneTransform.Find("[Panel] Contenido/[Image] Medidor Radiacion");
         if (medidorTransform != null)
@@ -117,8 +121,39 @@ public static class BuildBajaRadiacion
         if (descripcion != null)
         {
             descripcion.GetComponent<TMP_Text>().text =
-                "La poca luz limita la floraci\u00f3n\nLas variedades tolerantes mantienen el grano";
+                "Poca luz afecta el rendimiento:\n" +
+                "Gen\u00e9tica que mantiene el rendimiento con poca luz.";
             EditorUtility.SetDirty(descripcion);
+        }
+
+        Transform variedadesPlanta = cloneTransform.Find(
+            "[Panel] Contenido/[Panel] Variedades Planta/[Image] Cuadro Variedades/[Text] Variedades");
+        if (variedadesPlanta != null)
+        {
+            TMP_Text textoVariedades = variedadesPlanta.GetComponent<TMP_Text>();
+            textoVariedades.text =
+                "Fedearroz 70 \u00b7 Fedearroz 2000\n" +
+                "Fedearroz Ibis CL \u00b7\n" +
+                "FL Fedearroz Itagua";
+            textoVariedades.fontSize = 20f;
+            textoVariedades.enableAutoSizing = false;
+            textoVariedades.textWrappingMode = TextWrappingModes.NoWrap;
+            textoVariedades.overflowMode = TextOverflowModes.Overflow;
+            EditorUtility.SetDirty(textoVariedades);
+        }
+
+        Transform variedadesBanner = cloneTransform.Find("[Panel] Variedades/[Text] Variedades");
+        if (variedadesBanner != null)
+        {
+            variedadesBanner.GetComponent<TMP_Text>().text = "Caribe h\u00famedo y Llanos";
+            EditorUtility.SetDirty(variedadesBanner);
+        }
+
+        Transform variedadesTitulo = cloneTransform.Find("[Panel] Variedades/[Text] Titulo");
+        if (variedadesTitulo != null)
+        {
+            variedadesTitulo.GetComponent<TMP_Text>().text = "Variedades recomendadas";
+            EditorUtility.SetDirty(variedadesTitulo);
         }
 
         // Handler
