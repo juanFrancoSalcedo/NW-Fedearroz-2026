@@ -19420,7 +19420,7 @@ MonoBehaviour:
   m_text: 'Lo que hoy aporta la diversidad
 
     Variedades Fedearroz que hoy llegan
-    al agricultor y a su mesa'
+    al agricultor y a su mesa.'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dfaf771258b05844db819b0a9608f1c0, type: 2}
   m_sharedMaterial: {fileID: 5646831480167291481, guid: dfaf771258b05844db819b0a9608f1c0, type: 2}
@@ -21292,7 +21292,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "M\xE1s de 7.000 tipos de arroz conservados"
+  m_text: "Diversidad \xFAtil del arroz conservada."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
   m_sharedMaterial: {fileID: -4351280635530870527, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
@@ -27457,7 +27457,7 @@ MonoBehaviour:
   m_text: 'Lo que hoy aporta la diversidad
 
     Variedades Fedearroz que hoy llegan
-    al agricultor y a su mesa'
+    al agricultor y a su mesa.'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dfaf771258b05844db819b0a9608f1c0, type: 2}
   m_sharedMaterial: {fileID: 5646831480167291481, guid: dfaf771258b05844db819b0a9608f1c0, type: 2}
@@ -39022,7 +39022,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "M\xE1s de 7.000 tipos de arroz conservados"
+  m_text: "Diversidad \xFAtil del arroz conservada."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
   m_sharedMaterial: {fileID: -4351280635530870527, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
