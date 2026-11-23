@@ -1,4 +1,5 @@
 using B_Extensions;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -42,6 +43,10 @@ public class ButtonAdminNfc : BaseButtonAttendant
     [Tooltip("Duración del pulso de confirmación.")]
     [SerializeField] private float duracionConfirmacion = 0.15f;
 
+    [Header("Entrada en VR / Android (Cardboard)")]
+    [Tooltip("Cada toque del visor/pantalla cuenta como un click (Cardboard Api.IsTriggerPressed).")]
+    [SerializeField] private bool usarTriggerCardboard = true;
+
     private int clicks;
     private float ultimoClick = -100f;
     private Color objetivo;
@@ -79,6 +84,9 @@ public class ButtonAdminNfc : BaseButtonAttendant
     {
         if (fondo == null)
             return;
+
+        if (usarTriggerCardboard)
+            DetectarTriggerCardboard();
 
         if (confirmando)
         {
@@ -122,5 +130,41 @@ public class ButtonAdminNfc : BaseButtonAttendant
         }
 
         objetivo = colorProgreso;
+    }
+
+    // ---------- Cardboard / VR ----------
+
+    private static PropertyInfo propiedadTrigger;
+    private static bool buscadoTrigger;
+
+    private void DetectarTriggerCardboard()
+    {
+        if (!TryLeerTrigger(out bool presionado) || !presionado)
+            return;
+
+        // Cardboard ya devuelve "true" sólo en el frame en que empieza el toque,
+        // así que cada pulsación cuenta como un click.
+        RegistrarClick();
+    }
+
+    private static bool TryLeerTrigger(out bool presionado)
+    {
+        presionado = false;
+
+        if (!buscadoTrigger)
+        {
+            buscadoTrigger = true;
+            System.Type tipoApi = System.Type.GetType("Google.XR.Cardboard.Api, Google.XR.Cardboard");
+
+            if (tipoApi != null)
+                propiedadTrigger = tipoApi.GetProperty("IsTriggerPressed", BindingFlags.Public | BindingFlags.Static);
+        }
+
+        if (propiedadTrigger == null)
+            return false;
+
+        object valor = propiedadTrigger.GetValue(null);
+        presionado = valor is bool b && b;
+        return true;
     }
 }

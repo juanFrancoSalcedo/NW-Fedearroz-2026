@@ -7610,6 +7610,7 @@ MonoBehaviour:
   colorConfirmacion: {r: 0.72, g: 0.92, b: 1, a: 1}
   velocidadTinte: 8
   duracionConfirmacion: 0.15
+  usarTriggerCardboard: 1
 --- !u!114 &299901466
 MonoBehaviour:
   m_ObjectHideFlags: 0

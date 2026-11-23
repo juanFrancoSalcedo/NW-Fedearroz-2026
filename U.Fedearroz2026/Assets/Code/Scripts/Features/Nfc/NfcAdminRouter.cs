@@ -22,6 +22,7 @@ public static class NfcAdminRouter
         PlayerPrefs.SetString(ClaveOrigen, origen);
         PlayerPrefs.Save();
 
+        Debug.Log($"[Admin NFC] Abriendo '{escenaAdmin}' desde '{origen}'.");
         SceneManager.LoadScene(NombreEscena(escenaAdmin), LoadSceneMode.Single);
     }
 

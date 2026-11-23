@@ -420,6 +420,11 @@ public static class BuildAdminNfc
         GameObject readerGo = new GameObject("[Handler] NfcReader", typeof(NFCReaderAndroid));
         readerGo.GetComponent<NFCReaderAndroid>().control = null;
 
+        GameObject pantallaGo = new GameObject("[Handler] Admin Pantalla", typeof(AdminModoPantalla));
+        SerializedObject soPantalla = new SerializedObject(pantallaGo.GetComponent<AdminModoPantalla>());
+        soPantalla.FindProperty("vertical").boolValue = holobox;
+        soPantalla.ApplyModifiedPropertiesWithoutUndo();
+
         // ---------- Título ----------
         float margen = holobox ? 60f : 60f;
         float contenidoAncho = ancho - margen * 2f;
