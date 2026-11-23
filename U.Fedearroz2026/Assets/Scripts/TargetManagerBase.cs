@@ -228,6 +228,40 @@ public abstract class TargetManagerBase : MonoBehaviour
         StartSequence();
     }
 
+    /// <summary>
+    /// Corta la secuencia y muestra de inmediato la pantalla final (o el video).
+    /// Lo usa el boton para saltar la animacion de la intro.
+    /// </summary>
+    public void SaltarSecuencia()
+    {
+        if (!running)
+            return;
+
+        running = false;
+
+        KillTweens();
+        StopWait();
+        SetObjetosActive(false);
+        SetAlpha(1f);
+
+        if (rayoLuz != null)
+        {
+            rayoLuz.alpha = 0f;
+            rayoLuz.gameObject.SetActive(false);
+        }
+
+        if (pantallaFinal != null)
+        {
+            if (pantallaBase != null)
+                pantallaBase.SetActive(false);
+
+            pantallaFinal.SetActive(true);
+            return;
+        }
+
+        ShowVideo();
+    }
+
     private void StartSequence()
     {
         if (running)
