@@ -16,6 +16,8 @@ public class Target2DetailController : MonoBehaviour
     [SerializeField] private GameObject detailAltaPresionEnfermedades;
     [SerializeField] private GameObject detailBajaPresionEnfermedades;
     [SerializeField] private GameObject detailBeneficio;
+    [SerializeField] private GameObject detailRiego;
+    [SerializeField] private GameObject detailSecano;
 
     private void OnEnable()
     {
@@ -65,6 +67,18 @@ public class Target2DetailController : MonoBehaviour
         Abrir(detailBeneficio);
     }
 
+    /// <summary>Abre el detalle de "Sistema de siembra: Riego".</summary>
+    public void AbrirRiego()
+    {
+        Abrir(detailRiego);
+    }
+
+    /// <summary>Abre el detalle de "Sistema de siembra: Secano".</summary>
+    public void AbrirSecano()
+    {
+        Abrir(detailSecano);
+    }
+
     public void CerrarDetalle()
     {
         MostrarMenu();
@@ -95,6 +109,12 @@ public class Target2DetailController : MonoBehaviour
 
         if (detailBeneficio != null)
             detailBeneficio.SetActive(detail == detailBeneficio);
+
+        if (detailRiego != null)
+            detailRiego.SetActive(detail == detailRiego);
+
+        if (detailSecano != null)
+            detailSecano.SetActive(detail == detailSecano);
 
         if (detail != null)
             detail.SetActive(true);
@@ -138,5 +158,11 @@ public class Target2DetailController : MonoBehaviour
 
         if (detailBeneficio != null)
             detailBeneficio.SetActive(false);
+
+        if (detailRiego != null)
+            detailRiego.SetActive(false);
+
+        if (detailSecano != null)
+            detailSecano.SetActive(false);
     }
 }
