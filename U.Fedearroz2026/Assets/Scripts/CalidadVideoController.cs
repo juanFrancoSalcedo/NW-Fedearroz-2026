@@ -18,6 +18,9 @@ public class CalidadVideoController : MonoBehaviour
     [SerializeField] private TMP_Text titulo;
     [SerializeField] private GameObject aviso;
 
+    [Tooltip("Menú que se oculta mientras el video está abierto (para no taparlo con el fondo).")]
+    [SerializeField] private GameObject menuOcultar;
+
     [Header("Video")]
     [SerializeField] private VideoPlayer videoPlayer;
 
@@ -78,6 +81,9 @@ public class CalidadVideoController : MonoBehaviour
         if (grupoPantalla != null) grupoPantalla.DOKill();
         if (grupoPantalla != null) grupoPantalla.alpha = 0f;
         if (contenido != null) contenido.SetActive(false);
+
+        if (menuOcultar != null)
+            menuOcultar.SetActive(true);
     }
 
     // ---------- API de los botones ----------
@@ -110,6 +116,9 @@ public class CalidadVideoController : MonoBehaviour
     {
         abierto = true;
         indiceActual = indice;
+
+        if (menuOcultar != null)
+            menuOcultar.SetActive(false);
 
         VideoClip clip = ObtenerClip(indice);
         string nombre = ObtenerTitulo(indice);
@@ -185,6 +194,9 @@ public class CalidadVideoController : MonoBehaviour
 
         if (aviso != null)
             aviso.SetActive(false);
+
+        if (menuOcultar != null)
+            menuOcultar.SetActive(true);
 
         abierto = false;
         indiceActual = -1;

@@ -93,7 +93,7 @@ public static class BuildCalidadVideo
             }
 
             // Recrear el video (idempotente)
-            Transform viejo = Buscar(pantalla, "[Screen] Video Calidad");
+            Transform viejo = Buscar(panelTarget, "[Screen] Video Calidad");
             if (viejo != null)
                 UnityEngine.Object.DestroyImmediate(viejo.gameObject);
 
@@ -114,7 +114,7 @@ public static class BuildCalidadVideo
 
             RenderTexture rt = AsegurarRenderTexture(config.RenderTexture, config.Target);
 
-            GameObject screenGo = CrearUI("[Screen] Video Calidad", pantalla);
+            GameObject screenGo = CrearUI("[Screen] Video Calidad", panelTarget);
             Stretch((RectTransform)screenGo.transform, 0f);
 
             CalidadVideoController controlador = screenGo.AddComponent<CalidadVideoController>();
@@ -128,9 +128,6 @@ public static class BuildCalidadVideo
             grupo.interactable = true;
             grupo.blocksRaycasts = true;
 
-            Image fondo = contenidoGo.AddComponent<Image>();
-            fondo.color = new Color(0.02f, 0.07f, 0.045f, 1f);
-            fondo.raycastTarget = true;
 
             // ---------- Tarjeta del título ----------
             GameObject cuadroTituloGo = CrearUI("[Image] Cuadro Titulo", contenidoGo.transform);
@@ -199,6 +196,7 @@ public static class BuildCalidadVideo
 
             SerializedObject so = new SerializedObject(controlador);
             so.FindProperty("contenido").objectReferenceValue = contenidoGo;
+            so.FindProperty("menuOcultar").objectReferenceValue = pantalla.gameObject;
             so.FindProperty("grupoPantalla").objectReferenceValue = grupo;
             so.FindProperty("titulo").objectReferenceValue = titulo;
             so.FindProperty("aviso").objectReferenceValue = aviso.gameObject;
@@ -230,7 +228,7 @@ public static class BuildCalidadVideo
             screenGo.transform.SetAsLastSibling();
 
             EditorUtility.SetDirty(grupo);
-            EditorUtility.SetDirty(fondo);
+
             EditorUtility.SetDirty(raw);
             EditorUtility.SetDirty(video);
             EditorUtility.SetDirty(controlador);

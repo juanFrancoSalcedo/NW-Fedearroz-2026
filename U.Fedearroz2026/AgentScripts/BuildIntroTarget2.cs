@@ -381,7 +381,7 @@ public static class BuildIntroTarget2
         Stretch((RectTransform)screen.transform);
 
         GameObject contenido = new GameObject("[Panel] Contenido",
-            typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
+            typeof(RectTransform), typeof(CanvasGroup));
         contenido.layer = 5;
         contenido.transform.SetParent(screen.transform, false);
         Stretch((RectTransform)contenido.transform);
@@ -390,10 +390,6 @@ public static class BuildIntroTarget2
         grupo.alpha = 0f;
         grupo.interactable = true;
         grupo.blocksRaycasts = true;
-
-        Image fondo = contenido.GetComponent<Image>();
-        fondo.color = new Color(0.02f, 0.07f, 0.045f, 1f);
-        fondo.raycastTarget = true;
 
         // Tarjeta del título
         GameObject cuadroTituloGo = new GameObject("[Image] Cuadro Titulo",
@@ -473,7 +469,7 @@ public static class BuildIntroTarget2
             typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
         volverGo.layer = 5;
         volverGo.transform.SetParent(contenido.transform, false);
-        PlaceCentrada((RectTransform)volverGo.transform, 245f, -877f, 310f, 82f);
+        PlaceCentrada((RectTransform)volverGo.transform, -255f, -877f, 310f, 82f);
 
         Image volverImg = volverGo.GetComponent<Image>();
         volverImg.sprite = botonSprite;
@@ -516,7 +512,6 @@ public static class BuildIntroTarget2
         screen.transform.SetAsLastSibling();
         screen.SetActive(false);
 
-        EditorUtility.SetDirty(fondo);
         EditorUtility.SetDirty(cuadroTitulo);
         EditorUtility.SetDirty(titulo);
         EditorUtility.SetDirty(cuadroVideo);
