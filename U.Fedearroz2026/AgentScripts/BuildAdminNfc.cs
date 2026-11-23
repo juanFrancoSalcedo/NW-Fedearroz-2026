@@ -33,6 +33,8 @@ public static class BuildAdminNfc
 
     private static Sprite _spriteBoton;
     private static Sprite _spriteCuadro;
+    private static Sprite _spriteContenedor;
+    private static Sprite _spriteLogo;
     private static TMP_FontAsset _bold;
     private static TMP_FontAsset _regular;
 
@@ -43,6 +45,8 @@ public static class BuildAdminNfc
 
         _spriteBoton = CargarSprite(Generated + "/Boton Beneficio.png");
         _spriteCuadro = CargarSprite(Generated + "/Cuadro fondo Opaque.png");
+        _spriteContenedor = CargarSprite("Assets/Art/2D/UI/Holobox/Title Container.png");
+        _spriteLogo = CargarSprite("Assets/Art/2D/UI/Holobox/Fedearroz_-_Logo_-_Largo.png");
         _bold = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Fonts + "Roboto-Bold SDF.asset");
         _regular = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Fonts + "Roboto-Regular SDF.asset");
         if (_bold == null) throw new Exception("Roboto-Bold SDF no encontrado.");
@@ -137,13 +141,56 @@ public static class BuildAdminNfc
             EditorUtility.SetDirty(control);
         }
 
-        GameObject boton = CrearBotonAdmin(
-            canvas,
-            "AdminHolobox",
-            "Holobox",
-            new Vector2(150f, 62f));
+        GameObject boton = ConvertirEncabezadoEnBoton(canvas);
 
-        return "Holobox: [Button] Admin " + (boton != null ? "OK" : "FALLO") + " · tarjetas renombradas Target 1-4";
+        return "Holobox: Title Container del encabezado como [Button] Admin "
+               + (boton != null ? "OK" : "FALLO") + " · tarjetas renombradas Target 1-4";
+    }
+
+    /// <summary>
+    /// El encabezado que ya existe (Title Container + logo Fedearroz) pasa a ser el botón
+    /// secreto: se ve como la marca para todo el público y sólo abre el admin con 3 clicks.
+    /// </summary>
+    private static GameObject ConvertirEncabezadoEnBoton(Transform canvas)
+    {
+        // Quitar el botón viejo (la pill creada en la versión anterior)
+        Transform viejo = canvas.Find("[Button] Admin");
+        if (viejo != null)
+            UnityEngine.Object.DestroyImmediate(viejo.gameObject);
+
+        Transform contenedor = canvas.Find("[Panel] Encabezado/[Image] Title Container");
+        if (contenedor == null)
+            throw new Exception("[Image] Title Container no encontrado dentro de [Panel] Encabezado.");
+
+        Image imagen = contenedor.GetComponent<Image>();
+        if (imagen == null)
+            throw new Exception("[Image] Title Container no tiene componente Image.");
+
+        imagen.sprite = _spriteContenedor;
+        imagen.type = Image.Type.Simple;
+        imagen.preserveAspect = true;
+        imagen.color = Color.white;
+        imagen.raycastTarget = true;
+
+        Transform logo = canvas.Find("[Panel] Encabezado/[Image] Logo Fedearroz");
+        if (logo != null)
+        {
+            Image imagenLogo = logo.GetComponent<Image>();
+            if (imagenLogo != null)
+            {
+                imagenLogo.sprite = _spriteLogo;
+                imagenLogo.type = Image.Type.Simple;
+                imagenLogo.preserveAspect = true;
+                imagenLogo.color = Color.white;
+                imagenLogo.raycastTarget = false;
+                EditorUtility.SetDirty(imagenLogo);
+            }
+        }
+
+        ConfigurarBotonAdmin(contenedor.gameObject, imagen, "AdminHolobox", "Holobox");
+
+        EditorUtility.SetDirty(imagen);
+        return contenedor.gameObject;
     }
 
     // =====================================================================
@@ -156,16 +203,15 @@ public static class BuildAdminNfc
         Transform canvas = BuscarEnEscena(escena, "Canvas (NFC)");
         if (canvas == null) throw new Exception("Canvas (NFC) no encontrado.");
 
-        GameObject boton = CrearBotonAdmin(
-            canvas,
-            "AdminRuleta",
-            "Ruleta",
-            new Vector2(160f, 64f));
+        GameObject boton = CrearBotonAdmin(canvas, "AdminRuleta", "Ruleta");
 
         return "Ruleta: [Button] Admin " + (boton != null ? "OK" : "FALLO");
     }
 
-    private static GameObject CrearBotonAdmin(Transform canvas, string escenaAdmin, string escenaOrigen, Vector2 tamano)
+    /// <summary>
+    /// Botón con el mismo aspecto de marca: contenedor Title Container + logo Fedearroz.
+    /// </summary>
+    private static GameObject CrearBotonAdmin(Transform canvas, string escenaAdmin, string escenaOrigen)
     {
         Transform existente = canvas.Find("[Button] Admin");
         GameObject go;
@@ -177,47 +223,75 @@ public static class BuildAdminNfc
         else
         {
             go = new GameObject("[Button] Admin",
-                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(ButtonAdminNfc));
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
             go.layer = 5;
             go.transform.SetParent(canvas, false);
-
-            GameObject etiqueta = new GameObject("[Text] Label",
-                typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-            etiqueta.layer = 5;
-            etiqueta.transform.SetParent(go.transform, false);
-
-            TextMeshProUGUI tmp = etiqueta.GetComponent<TextMeshProUGUI>();
-            tmp.font = _bold;
-            tmp.fontSize = 20f;
-            tmp.color = new Color(0.729f, 0.890f, 0.831f, 0.55f);
-            tmp.alignment = TextAlignmentOptions.Center;
-            tmp.text = "NFC";
-            tmp.raycastTarget = false;
-            tmp.overflowMode = TextOverflowModes.Overflow;
-            tmp.textWrappingMode = TextWrappingModes.NoWrap;
-            Stretch(tmp.rectTransform, 0f, 0f);
         }
 
         RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0.5f, 0f);
-        rt.anchorMax = new Vector2(0.5f, 0f);
-        rt.pivot = new Vector2(0.5f, 0f);
-        rt.sizeDelta = tamano;
-        rt.anchoredPosition = new Vector2(0f, 20f);
+        rt.anchorMin = new Vector2(0.5f, 0.5f);
+        rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(392f, 100f);
+        rt.anchoredPosition = new Vector2(0f, 280f);
         rt.localScale = Vector3.one;
         rt.localEulerAngles = Vector3.zero;
 
-        Image image = go.GetComponent<Image>();
-        if (image == null) image = go.AddComponent<Image>();
-        image.sprite = _spriteBoton;
-        image.type = Image.Type.Sliced;
-        image.color = new Color32(0, 255, 150, 22);
-        image.raycastTarget = true;
+        Image imagen = go.GetComponent<Image>();
+        if (imagen == null) imagen = go.AddComponent<Image>();
+        imagen.sprite = _spriteContenedor;
+        imagen.type = Image.Type.Simple;
+        imagen.preserveAspect = true;
+        imagen.color = Color.white;
+        imagen.raycastTarget = true;
 
-        Button button = go.GetComponent<Button>();
-        if (button == null) button = go.AddComponent<Button>();
-        button.transition = Selectable.Transition.None;
-        button.targetGraphic = image;
+        // El label anterior era texto: se quita cualquier TMP que haya quedado dentro
+        for (int i = go.transform.childCount - 1; i >= 0; i--)
+        {
+            Transform hijo = go.transform.GetChild(i);
+            if (hijo.GetComponent<TMPro.TMP_Text>() != null)
+                UnityEngine.Object.DestroyImmediate(hijo.gameObject);
+        }
+
+        Transform etiqueta = go.transform.Find("[Image] Logo Fedearroz");
+        if (etiqueta == null)
+        {
+            GameObject etiquetaGo = new GameObject("[Image] Logo Fedearroz",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            etiquetaGo.layer = 5;
+            etiquetaGo.transform.SetParent(go.transform, false);
+            etiqueta = etiquetaGo.transform;
+        }
+
+        Image logo = etiqueta.GetComponent<Image>();
+        if (logo == null) logo = etiqueta.gameObject.AddComponent<Image>();
+        logo.sprite = _spriteLogo;
+        logo.type = Image.Type.Simple;
+        logo.preserveAspect = true;
+        logo.color = Color.white;
+        logo.raycastTarget = false;
+
+        RectTransform rtLogo = (RectTransform)etiqueta;
+        rtLogo.anchorMin = new Vector2(0.5f, 0.5f);
+        rtLogo.anchorMax = new Vector2(0.5f, 0.5f);
+        rtLogo.pivot = new Vector2(0.5f, 0.5f);
+        rtLogo.sizeDelta = new Vector2(235f, 72f);
+        rtLogo.anchoredPosition = Vector2.zero;
+        rtLogo.localScale = Vector3.one;
+
+        ConfigurarBotonAdmin(go, imagen, escenaAdmin, escenaOrigen);
+        go.transform.SetAsLastSibling();
+
+        EditorUtility.SetDirty(logo);
+        return go;
+    }
+
+    private static void ConfigurarBotonAdmin(GameObject go, Image fondo, string escenaAdmin, string escenaOrigen)
+    {
+        Button boton = go.GetComponent<Button>();
+        if (boton == null) boton = go.AddComponent<Button>();
+        boton.transition = Selectable.Transition.None;
+        boton.targetGraphic = fondo;
 
         ButtonAdminNfc attendant = go.GetComponent<ButtonAdminNfc>();
         if (attendant == null) attendant = go.AddComponent<ButtonAdminNfc>();
@@ -227,15 +301,14 @@ public static class BuildAdminNfc
         so.FindProperty("ventanaSegundos").floatValue = 2f;
         so.FindProperty("escenaAdmin").stringValue = escenaAdmin;
         so.FindProperty("escenaOrigenPorDefecto").stringValue = escenaOrigen;
-        so.FindProperty("fondo").objectReferenceValue = image;
+        so.FindProperty("fondo").objectReferenceValue = fondo;
+        so.FindProperty("colorReposo").colorValue = Color.white;
+        so.FindProperty("colorProgreso").colorValue = new Color(0.80f, 1f, 0.93f, 1f);
+        so.FindProperty("colorConfirmacion").colorValue = new Color(0.72f, 0.92f, 1f, 1f);
         so.ApplyModifiedPropertiesWithoutUndo();
 
-        go.transform.SetAsLastSibling();
-
-        EditorUtility.SetDirty(image);
-        EditorUtility.SetDirty(button);
+        EditorUtility.SetDirty(boton);
         EditorUtility.SetDirty(attendant);
-        return go;
     }
 
     // =====================================================================
