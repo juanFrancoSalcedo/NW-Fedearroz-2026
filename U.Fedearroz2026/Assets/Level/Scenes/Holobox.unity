@@ -7648,7 +7648,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 272524124}
   m_Enabled: 1
-  m_Alpha: 0
+  m_Alpha: 1
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
@@ -9102,7 +9102,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Variedades recomendadas:'
+  m_text: Variedades recomendadas
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
   m_sharedMaterial: {fileID: -4351280635530870527, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
@@ -10400,9 +10400,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Fedearroz 70
-
-    Fedearroz 75'
+  m_text: Zona Caribe y zona centro
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
   m_sharedMaterial: {fileID: -4351280635530870527, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
@@ -19628,7 +19626,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 6bb8eefd69116624e820121e367fbd2b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e11900dba10472c4692cbba0eea21b13, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -20442,7 +20440,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Fedearroz 70 \xB7 Fedearroz 75"
+  m_text: Zona Caribe y zona centro
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
   m_sharedMaterial: {fileID: -4351280635530870527, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
@@ -36182,7 +36180,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1382419021
 RectTransform:
   m_ObjectHideFlags: 0
@@ -50451,7 +50449,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1915404415
 RectTransform:
   m_ObjectHideFlags: 0
@@ -52562,8 +52560,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "El calor pone a prueba la floraci\xF3n\nResisten el calor y llenan el
-    grano"
+  m_text: "El calor pone a prueba la floraci\xF3n:\nGen\xE9tica que resiste el calor
+    y llena el grano."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dfaf771258b05844db819b0a9608f1c0, type: 2}
   m_sharedMaterial: {fileID: 5646831480167291481, guid: dfaf771258b05844db819b0a9608f1c0, type: 2}

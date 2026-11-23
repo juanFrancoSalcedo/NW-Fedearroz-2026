@@ -114,7 +114,7 @@ public static class BuildAltaTemperaturaTransition
         NewTextIn("[Text] Titulo", card.transform, bold, "Variedades recomendadas", 24f, CardTitleColor,
             TextAlignmentOptions.Center, 0f, 46f, CardW - 40f, 34f);
 
-        NewTextIn("[Text] Variedades", card.transform, bold, "Fedearroz 70\nFedearroz 75", 26f, CardTextColor,
+        NewTextIn("[Text] Variedades", card.transform, bold, "Zona Caribe y zona centro", 26f, CardTextColor,
             TextAlignmentOptions.Center, 0f, -14f, CardW - 40f, 86f);
 
         // Corrige textos que quedaron mal codificados en la escena.
@@ -122,14 +122,15 @@ public static class BuildAltaTemperaturaTransition
         if (descripcion != null)
         {
             descripcion.GetComponent<TMP_Text>().text =
-                "El calor pone a prueba la floraci\u00f3n\nResisten el calor y llenan el grano";
+                "El calor pone a prueba la floraci\u00f3n:\n" +
+                "Gen\u00e9tica que resiste el calor y llena el grano.";
             EditorUtility.SetDirty(descripcion);
         }
 
         Transform variedadesTexto = screen.Find("[Panel] Variedades/[Text] Variedades");
         if (variedadesTexto != null)
         {
-            variedadesTexto.GetComponent<TMP_Text>().text = "Fedearroz 70 \u00b7 Fedearroz 75";
+            variedadesTexto.GetComponent<TMP_Text>().text = "Zona Caribe y zona centro";
             EditorUtility.SetDirty(variedadesTexto);
         }
 
