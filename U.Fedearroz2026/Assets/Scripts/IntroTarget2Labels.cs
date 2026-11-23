@@ -10,6 +10,9 @@ public class IntroTarget2Labels : MonoBehaviour
 {
     [SerializeField] private CanvasGroup[] etiquetas = new CanvasGroup[0];
 
+    [Tooltip("Menú que se oculta mientras se reproduce la intro (se vuelve a mostrar al final del video).")]
+    [SerializeField] private GameObject menuOcultar;
+
     [Header("Tiempos")]
     [Tooltip("Segundos desde que aparece la intro hasta que sale la primera etiqueta.")]
     [SerializeField] private float retardo = 5.8f;
@@ -24,6 +27,9 @@ public class IntroTarget2Labels : MonoBehaviour
 
     private void OnEnable()
     {
+        if (menuOcultar != null)
+            menuOcultar.SetActive(false);
+
         Apagar();
 
         if (isActiveAndEnabled)

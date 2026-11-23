@@ -5,6 +5,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.Video;
 
 /// <summary>
 /// Monta la intro del Target 2: los 4 marcos holográficos hacen la misma órbita que
@@ -274,11 +275,19 @@ public static class BuildIntroTarget2
         soEtiquetas.FindProperty("duracionFade").floatValue = 0.35f;
         soEtiquetas.FindProperty("separacion").floatValue = 0.2f;
         soEtiquetas.FindProperty("tiempoVisible").floatValue = 8.5f;
+        soEtiquetas.FindProperty("menuOcultar").objectReferenceValue = pantallaMenu.gameObject;
         soEtiquetas.ApplyModifiedPropertiesWithoutUndo();
 
         EditorUtility.SetDirty(animadorEtiquetas);
 
         introGo.SetActive(false);
+
+        // ---------------- Pantalla de video (al terminar la intro) ----------------
+        Transform viejoVideo = panelTarget.Find("[Screen] Intro Video Target 2");
+        if (viejoVideo != null) UnityEngine.Object.DestroyImmediate(viejoVideo.gameObject);
+
+        GameObject videoPantalla = CrearPantallaVideo(panelTarget, pantallaMenu, cuadroSprite,
+            AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/2D/UI/Holobox/Generated/Boton Beneficio.png"), fuente);
 
         // ---------------- Manager ----------------
         GameObject managerGo = new GameObject("[Manager] Target 2", typeof(ManagerTargetTwo));
@@ -289,7 +298,7 @@ public static class BuildIntroTarget2
         SerializedObject so = new SerializedObject(manager);
         so.FindProperty("panel").objectReferenceValue = panelTarget.gameObject;
         so.FindProperty("pantallaBase").objectReferenceValue = introGo;
-        so.FindProperty("pantallaFinal").objectReferenceValue = pantallaMenu.gameObject;
+        so.FindProperty("pantallaFinal").objectReferenceValue = videoPantalla;
         so.FindProperty("rayoLuz").objectReferenceValue = rayoGrupo;
 
         SerializedProperty lista = so.FindProperty("objetos");
@@ -339,5 +348,203 @@ public static class BuildIntroTarget2
         AssetDatabase.SaveAssets();
 
         return "Intro Target 2 creada: rayo + 4 marcos + ManagerTargetTwo (mismos tiempos que Target 1)";
+    }
+
+    // =====================================================================
+    // Pantalla de video de salida (misma que los videos de Target 4)
+    // =====================================================================
+
+    private static GameObject CrearPantallaVideo(
+        Transform panelTarget, Transform menu, Sprite cuadroSprite, Sprite botonSprite, TMP_FontAsset fuente)
+    {
+        string rutaRt = "Assets/Contenido/IntroT2.renderTexture";
+        RenderTexture rt = AssetDatabase.LoadAssetAtPath<RenderTexture>(rutaRt);
+
+        if (rt == null)
+        {
+            rt = new RenderTexture(1920, 1080, 0, RenderTextureFormat.ARGB32)
+            {
+                name = "IntroT2",
+                antiAliasing = 1,
+                useMipMap = false,
+                wrapMode = TextureWrapMode.Clamp
+            };
+
+            AssetDatabase.CreateAsset(rt, rutaRt);
+            AssetDatabase.SaveAssets();
+        }
+
+        GameObject screen = new GameObject("[Screen] Intro Video Target 2",
+            typeof(RectTransform), typeof(IntroTarget2Video));
+        screen.layer = 5;
+        screen.transform.SetParent(panelTarget, false);
+        Stretch((RectTransform)screen.transform);
+
+        GameObject contenido = new GameObject("[Panel] Contenido",
+            typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
+        contenido.layer = 5;
+        contenido.transform.SetParent(screen.transform, false);
+        Stretch((RectTransform)contenido.transform);
+
+        CanvasGroup grupo = contenido.GetComponent<CanvasGroup>();
+        grupo.alpha = 0f;
+        grupo.interactable = true;
+        grupo.blocksRaycasts = true;
+
+        Image fondo = contenido.GetComponent<Image>();
+        fondo.color = new Color(0.02f, 0.07f, 0.045f, 1f);
+        fondo.raycastTarget = true;
+
+        // Tarjeta del título
+        GameObject cuadroTituloGo = new GameObject("[Image] Cuadro Titulo",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        cuadroTituloGo.layer = 5;
+        cuadroTituloGo.transform.SetParent(contenido.transform, false);
+
+        Image cuadroTitulo = cuadroTituloGo.GetComponent<Image>();
+        cuadroTitulo.sprite = cuadroSprite;
+        cuadroTitulo.type = Image.Type.Sliced;
+        cuadroTitulo.color = Color.white;
+        cuadroTitulo.raycastTarget = false;
+        PlaceCentrada((RectTransform)cuadroTituloGo.transform, 1f, 642f, 844f, 228f);
+
+        GameObject tituloGo = new GameObject("[Text] Titulo",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        tituloGo.layer = 5;
+        tituloGo.transform.SetParent(cuadroTituloGo.transform, false);
+
+        TextMeshProUGUI titulo = tituloGo.GetComponent<TextMeshProUGUI>();
+        titulo.font = fuente;
+        titulo.fontSize = 48f;
+        titulo.color = new Color32(240, 248, 244, 255);
+        titulo.alignment = TextAlignmentOptions.Center;
+        titulo.text = "Bienvenido";
+        titulo.raycastTarget = false;
+        titulo.textWrappingMode = TextWrappingModes.NoWrap;
+        PlaceCentrada(titulo.rectTransform, -9f, 55f, 800f, 70f);
+
+        // Tarjeta del video
+        GameObject cuadroVideoGo = new GameObject("[Image] Cuadro Video",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        cuadroVideoGo.layer = 5;
+        cuadroVideoGo.transform.SetParent(contenido.transform, false);
+
+        Image cuadroVideo = cuadroVideoGo.GetComponent<Image>();
+        cuadroVideo.sprite = cuadroSprite;
+        cuadroVideo.type = Image.Type.Sliced;
+        cuadroVideo.color = Color.white;
+        cuadroVideo.raycastTarget = false;
+        PlaceCentrada((RectTransform)cuadroVideoGo.transform, 1f, 23f, 895f, 935f);
+
+        GameObject videoGo = new GameObject("[RawImage] Video",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage), typeof(AspectRatioFitter),
+            typeof(AudioSource), typeof(VideoPlayer));
+        videoGo.layer = 5;
+        videoGo.transform.SetParent(cuadroVideoGo.transform, false);
+        PlaceCentrada((RectTransform)videoGo.transform, 0f, 0f, 825f, 464f);
+
+        RawImage raw = videoGo.GetComponent<RawImage>();
+        raw.texture = rt;
+        raw.color = Color.white;
+        raw.raycastTarget = false;
+
+        AspectRatioFitter aspecto = videoGo.GetComponent<AspectRatioFitter>();
+        aspecto.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+        aspecto.aspectRatio = 16f / 9f;
+
+        AudioSource audio = videoGo.GetComponent<AudioSource>();
+        audio.playOnAwake = false;
+
+        VideoPlayer video = videoGo.GetComponent<VideoPlayer>();
+        video.playOnAwake = false;
+        video.isLooping = false;
+        video.waitForFirstFrame = true;
+        video.skipOnDrop = true;
+        video.renderMode = VideoRenderMode.RenderTexture;
+        video.targetTexture = rt;
+        video.audioOutputMode = VideoAudioOutputMode.AudioSource;
+        video.controlledAudioTrackCount = 1;
+        video.EnableAudioTrack(0, true);
+        video.SetTargetAudioSource(0, audio);
+        video.clip = AssetDatabase.LoadAssetAtPath<VideoClip>("Assets/Art/espigas.mp4");
+
+        // Volver
+        GameObject volverGo = new GameObject("[Button] Volver",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+        volverGo.layer = 5;
+        volverGo.transform.SetParent(contenido.transform, false);
+        PlaceCentrada((RectTransform)volverGo.transform, 245f, -877f, 310f, 82f);
+
+        Image volverImg = volverGo.GetComponent<Image>();
+        volverImg.sprite = botonSprite;
+        volverImg.type = Image.Type.Sliced;
+        volverImg.color = new Color(0.235f, 0.624f, 0.745f, 0.24f);
+        volverImg.raycastTarget = true;
+
+        Button volver = volverGo.GetComponent<Button>();
+        volver.transition = Selectable.Transition.None;
+        volver.targetGraphic = volverImg;
+
+        GameObject labelGo = new GameObject("[Text] Label",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        labelGo.layer = 5;
+        labelGo.transform.SetParent(volverGo.transform, false);
+
+        TextMeshProUGUI label = labelGo.GetComponent<TextMeshProUGUI>();
+        label.font = fuente;
+        label.fontSize = 30f;
+        label.color = new Color32(186, 227, 212, 255);
+        label.alignment = TextAlignmentOptions.Center;
+        label.text = "VOLVER";
+        label.raycastTarget = false;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        Stretch(label.rectTransform);
+
+        IntroTarget2Video control = screen.GetComponent<IntroTarget2Video>();
+
+        SerializedObject so = new SerializedObject(control);
+        so.FindProperty("menu").objectReferenceValue = menu.gameObject;
+        so.FindProperty("contenido").objectReferenceValue = contenido;
+        so.FindProperty("grupoPantalla").objectReferenceValue = grupo;
+        so.FindProperty("titulo").objectReferenceValue = titulo;
+        so.FindProperty("tituloTexto").stringValue = "Bienvenido";
+        so.FindProperty("videoPlayer").objectReferenceValue = video;
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        UnityEditor.Events.UnityEventTools.AddVoidPersistentListener(volver.onClick, control.MostrarMenu);
+
+        screen.transform.SetAsLastSibling();
+        screen.SetActive(false);
+
+        EditorUtility.SetDirty(fondo);
+        EditorUtility.SetDirty(cuadroTitulo);
+        EditorUtility.SetDirty(titulo);
+        EditorUtility.SetDirty(cuadroVideo);
+        EditorUtility.SetDirty(raw);
+        EditorUtility.SetDirty(video);
+        EditorUtility.SetDirty(volver);
+        EditorUtility.SetDirty(control);
+
+        return screen;
+    }
+
+    private static void Stretch(RectTransform rt)
+    {
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.localScale = Vector3.one;
+    }
+
+    private static void PlaceCentrada(RectTransform rt, float x, float y, float ancho, float alto)
+    {
+        rt.anchorMin = new Vector2(0.5f, 0.5f);
+        rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(ancho, alto);
+        rt.anchoredPosition = new Vector2(x, y);
+        rt.localScale = Vector3.one;
     }
 }
