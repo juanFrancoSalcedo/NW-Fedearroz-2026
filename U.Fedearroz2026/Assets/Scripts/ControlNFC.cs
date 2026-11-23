@@ -313,6 +313,23 @@ public class ControlNFC : MonoBehaviour
             contenidoPorDefecto.SetActive(true);
     }
 
+    /// <summary>
+    /// Activa una tarjeta por su posición en la lista. Lo usa el panel de pruebas
+    /// (Dev NFC) para simular una lectura sin depender de permitirIndice.
+    /// </summary>
+    public void ActivarPorIndice(int indice)
+    {
+        if (indice < 0 || indice >= tarjetas.Count)
+            return;
+
+        Activar(indice);
+
+        TarjetaNFC tarjeta = tarjetas[indice];
+        string uid = string.IsNullOrEmpty(tarjeta.uid) ? indice.ToString() : tarjeta.uid;
+        NfcService.NotifyTag(new NfcModel(uid, tarjeta.nombre));
+        Debug.Log($"[NFC] (Dev) → {Describir(indice)}");
+    }
+
     [ContextMenu("Simular fin de lectura NFC")]
     public void SimularFinDeLecturaNfc()
     {

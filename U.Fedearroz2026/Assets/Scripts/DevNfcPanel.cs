@@ -35,8 +35,8 @@ public class DevNfcPanel : MonoBehaviour
             return;
         }
 
-        // ProcesarLectura con índice replica la lectura NFC (incluye NfcService.NotifyTag).
-        control.ProcesarLectura(indice.ToString());
+        // Activa directamente la tarjeta (no depende de permitirIndice).
+        control.ActivarPorIndice(indice);
         Debug.Log($"[DevNFC] Tarjeta simulada: [{indice}] {control.tarjetas[indice].nombre}");
     }
 
