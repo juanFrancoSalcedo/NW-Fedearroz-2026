@@ -92,6 +92,10 @@ public static class BuildBajaTemperatura
         }
 
         // Mapa: base + llanos (sin segunda zona)
+        Transform mapaPanel = cloneTransform.Find("[Panel] Contenido/[Panel] Mapa");
+        if (mapaPanel != null)
+            mapaPanel.gameObject.SetActive(true);
+
         Transform mapaCaribe = cloneTransform.Find("[Panel] Contenido/[Panel] Mapa/[Image] Mapa Zona Caribe");
         Transform mapaBase = cloneTransform.Find("[Panel] Contenido/[Panel] Mapa/[Image] Mapa Colombia");
 

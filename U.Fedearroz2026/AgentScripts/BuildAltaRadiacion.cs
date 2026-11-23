@@ -86,6 +86,10 @@ public static class BuildAltaRadiacion
         Transform mapa = cloneTransform.Find("[Panel] Contenido/[Panel] Mapa/[Image] Mapa Zona Llanos");
         Transform mapaBase = cloneTransform.Find("[Panel] Contenido/[Panel] Mapa/[Image] Mapa Colombia");
 
+        Transform mapaPanel = cloneTransform.Find("[Panel] Contenido/[Panel] Mapa");
+        if (mapaPanel != null)
+            mapaPanel.gameObject.SetActive(true);
+
         if (mapa != null)
         {
             mapa.name = "[Image] Mapa Zona Caribe";
@@ -114,8 +118,30 @@ public static class BuildAltaRadiacion
         if (descripcion != null)
         {
             descripcion.GetComponent<TMP_Text>().text =
-                "El sol pone a prueba la floraci\u00f3n\nResisten la radiaci\u00f3n y llenan el grano";
+                "Mucha luz favorece el llenado del grano:\nTodas las variedades aprovechan la luz";
             EditorUtility.SetDirty(descripcion);
+        }
+
+        Transform variedadesPlanta = cloneTransform.Find(
+            "[Panel] Contenido/[Panel] Variedades Planta/[Image] Cuadro Variedades/[Text] Variedades");
+        if (variedadesPlanta != null)
+        {
+            variedadesPlanta.GetComponent<TMP_Text>().text = "Todas las variedades\nFedearroz.";
+            EditorUtility.SetDirty(variedadesPlanta);
+        }
+
+        Transform variedadesBanner = cloneTransform.Find("[Panel] Variedades/[Text] Variedades");
+        if (variedadesBanner != null)
+        {
+            variedadesBanner.GetComponent<TMP_Text>().text = "Caribe seco";
+            EditorUtility.SetDirty(variedadesBanner);
+        }
+
+        Transform variedadesTitulo = cloneTransform.Find("[Panel] Variedades/[Text] Titulo");
+        if (variedadesTitulo != null)
+        {
+            variedadesTitulo.GetComponent<TMP_Text>().text = "Variedades recomendadas";
+            EditorUtility.SetDirty(variedadesTitulo);
         }
 
         // El medidor no cambia de sprite: se usa el mismo antes y despues del pulso.
