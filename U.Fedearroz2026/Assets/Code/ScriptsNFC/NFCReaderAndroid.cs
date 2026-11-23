@@ -1,3 +1,4 @@
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -59,18 +60,39 @@ public class NFCReaderAndroid : MonoBehaviour
             Debug.LogError("Este dispositivo no tiene NFC");
 
         readerCallback = new ReaderCallback(lecturas, escrituras, this);
+        HabilitarReaderMode();
     }
 
     void OnApplicationFocus(bool focus)
     {
         if (!isAndroid || nfcAdapter == null) return;
         if (focus)
-            activity.Call("runOnUiThread", new AndroidJavaRunnable(() =>
-                nfcAdapter.Call("enableReaderMode", activity, readerCallback,
-                    FLAG_READER_NFC_A, null)));
+            HabilitarReaderMode();
         else
             activity.Call("runOnUiThread", new AndroidJavaRunnable(() =>
                 nfcAdapter.Call("disableReaderMode", activity)));
+    }
+
+    /// <summary>
+    /// Activa el modo lector. Se llama al arrancar (importante al cargar la escena Admin
+    /// desde otra escena: OnApplicationFocus no siempre se dispara de nuevo).
+    /// </summary>
+    void HabilitarReaderMode()
+    {
+        if (!isAndroid || nfcAdapter == null || activity == null)
+            return;
+
+        try
+        {
+            activity.Call("runOnUiThread", new AndroidJavaRunnable(() =>
+                nfcAdapter.Call("enableReaderMode", activity, readerCallback, FLAG_READER_NFC_A, null)));
+
+            Debug.Log("[NFC] Reader mode activado.");
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning("[NFC] No se pudo activar reader mode: " + e.Message);
+        }
     }
 
     void Update()
@@ -153,37 +175,46 @@ public class NFCReaderAndroid : MonoBehaviour
 
         try
         {
-            byte[] mensaje = ConstruirMensajeTexto(texto);
+            Debug.Log($"[NFC] Grabando NDEF '{texto}'...");
 
             using (var ndefClass = new AndroidJavaClass("android.nfc.tech.Ndef"))
             using (var ndef = ndefClass.CallStatic<AndroidJavaObject>("get", tag))
             {
                 if (ndef != null)
                 {
-                    if (!ndef.Call<bool>("isWritable"))
+                    bool escribible = ndef.Call<bool>("isWritable");
+                    int maximo = ndef.Call<int>("getMaxSize");
+                    Debug.Log($"[NFC] Ndef encontrado. escribible={escribible} maxSize={maximo}");
+
+                    if (!escribible)
                     {
                         error = "La tarjeta es de sólo lectura.";
                         return false;
                     }
 
-                    int maximo = ndef.Call<int>("getMaxSize");
-                    if (maximo < mensaje.Length)
+                    ndef.Call("connect");
+
+                    using (var mensajeJava = CrearMensajeTexto(texto))
+                        ndef.Call("writeNdefMessage", mensajeJava);
+
+                    string leido = LeerTextoNdef(ndef);
+                    ndef.Call("close");
+
+                    if (!string.Equals(leido, texto))
                     {
-                        error = $"La tarjeta es muy pequeña ({maximo} < {mensaje.Length} bytes).";
+                        error = $"La tarjeta quedó con '{leido}' (se esperaba '{texto}').";
+                        Debug.LogWarning("[NFC] " + error);
                         return false;
                     }
 
-                    ndef.Call("connect");
-
-                    using (var mensajeJava = new AndroidJavaObject("android.nfc.NdefMessage", mensaje))
-                        ndef.Call("writeNdefMessage", mensajeJava);
-
-                    ndef.Call("close");
+                    Debug.Log($"[NFC] Grabación verificada: '{leido}'");
                     return true;
                 }
             }
 
             // Tarjeta sin formatear (NTAG en blanco)
+            Debug.Log("[NFC] Sin Ndef: intentando formatear...");
+
             using (var formatableClass = new AndroidJavaClass("android.nfc.tech.NdefFormatable"))
             using (var formatable = formatableClass.CallStatic<AndroidJavaObject>("get", tag))
             {
@@ -195,38 +226,101 @@ public class NFCReaderAndroid : MonoBehaviour
 
                 formatable.Call("connect");
 
-                using (var mensajeJava = new AndroidJavaObject("android.nfc.NdefMessage", mensaje))
+                using (var mensajeJava = CrearMensajeTexto(texto))
                     formatable.Call("format", mensajeJava);
 
                 formatable.Call("close");
+                Debug.Log("[NFC] Tarjeta formateada y grabada.");
                 return true;
             }
         }
         catch (System.Exception e)
         {
             error = e.Message;
+            Debug.LogWarning("[NFC] Error grabando: " + e);
             return false;
         }
     }
 
-    /// <summary>NDEF Text record (well-known "T"), UTF-8, idioma "es" — el formato que lee NfcHandler.</summary>
-    private static byte[] ConstruirMensajeTexto(string texto)
+    /// <summary>Crea un NdefMessage con un Text record (UTF-8, idioma "es") usando la API de Android.</summary>
+    private static AndroidJavaObject CrearMensajeTexto(string texto)
     {
-        byte[] contenido = Encoding.UTF8.GetBytes(texto ?? string.Empty);
-        byte[] idioma = Encoding.ASCII.GetBytes("es");
+        IntPtr claseRecord = AndroidJNI.FindClass("android/nfc/NdefRecord");
+        IntPtr metodo = AndroidJNI.GetStaticMethodID(
+            claseRecord, "createTextRecord",
+            "(Ljava/lang/String;Ljava/lang/String;)Landroid/nfc/NdefRecord;");
 
-        int largoPayload = 1 + idioma.Length + contenido.Length;
-        byte[] mensaje = new byte[4 + largoPayload];
+        jvalue[] args = new jvalue[2];
+        args[0].l = AndroidJNI.NewStringUTF("es");
+        args[1].l = AndroidJNI.NewStringUTF(texto ?? string.Empty);
 
-        mensaje[0] = 0xD1;                      // MB + ME + SR + TNF well-known
-        mensaje[1] = 0x01;                      // largo del tipo
-        mensaje[2] = (byte)largoPayload;        // largo del payload
-        mensaje[3] = 0x54;                      // 'T'
-        mensaje[4] = (byte)idioma.Length;       // status: UTF-8 + largo del idioma
-        System.Array.Copy(idioma, 0, mensaje, 5, idioma.Length);
-        System.Array.Copy(contenido, 0, mensaje, 5 + idioma.Length, contenido.Length);
+        IntPtr record = AndroidJNI.CallStaticObjectMethod(claseRecord, metodo, args);
 
-        return mensaje;
+        AndroidJNI.DeleteLocalRef(args[0].l);
+        AndroidJNI.DeleteLocalRef(args[1].l);
+
+        IntPtr array = AndroidJNI.NewObjectArray(1, claseRecord, IntPtr.Zero);
+        AndroidJNI.SetObjectArrayElement(array, 0, record);
+
+        IntPtr claseMensaje = AndroidJNI.FindClass("android/nfc/NdefMessage");
+        IntPtr constructor = AndroidJNI.GetMethodID(claseMensaje, "<init>", "([Landroid/nfc/NdefRecord;)V");
+
+        jvalue[] argsMensaje = new jvalue[1];
+        argsMensaje[0].l = array;
+
+        IntPtr mensaje = AndroidJNI.NewObject(claseMensaje, constructor, argsMensaje);
+
+        AndroidJNI.DeleteLocalRef(record);
+        AndroidJNI.DeleteLocalRef(array);
+
+        return new AndroidJavaObject(mensaje);
+    }
+
+    private static string LeerTextoNdef(AndroidJavaObject ndef)
+    {
+        AndroidJavaObject mensaje = null;
+
+        try
+        {
+            mensaje = ndef.Call<AndroidJavaObject>("getNdefMessage");
+        }
+        catch
+        {
+            mensaje = ndef.Call<AndroidJavaObject>("getCachedNdefMessage");
+        }
+
+        if (mensaje == null)
+            return string.Empty;
+
+        using (mensaje)
+        {
+            var registros = mensaje.Call<AndroidJavaObject[]>("getRecords");
+
+            foreach (var registro in registros)
+            {
+                using (registro)
+                {
+                    if (registro.Call<short>("getTnf") != 0x01)
+                        continue;
+
+                    byte[] tipo = registro.Call<byte[]>("getType");
+                    if (tipo == null || tipo.Length != 1 || tipo[0] != 0x54)
+                        continue;
+
+                    byte[] payload = registro.Call<byte[]>("getPayload");
+                    if (payload == null || payload.Length < 2)
+                        return string.Empty;
+
+                    int largoIdioma = payload[0] & 0x3F;
+                    if (1 + largoIdioma >= payload.Length)
+                        return string.Empty;
+
+                    return Encoding.UTF8.GetString(payload, 1 + largoIdioma, payload.Length - 1 - largoIdioma);
+                }
+            }
+        }
+
+        return string.Empty;
     }
 
     // =====================================================================
