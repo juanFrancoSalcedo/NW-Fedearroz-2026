@@ -10948,8 +10948,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "El fr\xEDo pone a prueba la floraci\xF3n\nResisten el fr\xEDo y llenan
-    el grano"
+  m_text: "El fr\xEDo alarga el ciclo:\nGen\xE9tica m\xE1s vigorosa en crecimiento."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dfaf771258b05844db819b0a9608f1c0, type: 2}
   m_sharedMaterial: {fileID: 5646831480167291481, guid: dfaf771258b05844db819b0a9608f1c0, type: 2}
@@ -35130,9 +35129,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Fedearroz 70
-
-    Fedearroz 75'
+  m_text: "Fedearroz Ibis CL \xB7\nFL Fedearroz Itagua"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
   m_sharedMaterial: {fileID: -4351280635530870527, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
@@ -50541,7 +50538,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Fedearroz 70 \xB7 Fedearroz 75"
+  m_text: Zona Llanos
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
   m_sharedMaterial: {fileID: -4351280635530870527, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
@@ -55343,7 +55340,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Variedades recomendadas:'
+  m_text: Variedades recomendadas
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}
   m_sharedMaterial: {fileID: -4351280635530870527, guid: e216115e2153eed4180bdf14d27e06ea, type: 2}

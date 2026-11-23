@@ -144,8 +144,30 @@ public static class BuildBajaTemperatura
         if (descripcion != null)
         {
             descripcion.GetComponent<TMP_Text>().text =
-                "El fr\u00edo pone a prueba la floraci\u00f3n\nResisten el fr\u00edo y llenan el grano";
+                "El fr\u00edo alarga el ciclo:\nGen\u00e9tica m\u00e1s vigorosa en crecimiento.";
             EditorUtility.SetDirty(descripcion);
+        }
+
+        Transform variedadesPlanta = cloneTransform.Find(
+            "[Panel] Contenido/[Panel] Variedades Planta/[Image] Cuadro Variedades/[Text] Variedades");
+        if (variedadesPlanta != null)
+        {
+            variedadesPlanta.GetComponent<TMP_Text>().text = "Fedearroz Ibis CL \u00b7\nFL Fedearroz Itagua";
+            EditorUtility.SetDirty(variedadesPlanta);
+        }
+
+        Transform variedadesBanner = cloneTransform.Find("[Panel] Variedades/[Text] Variedades");
+        if (variedadesBanner != null)
+        {
+            variedadesBanner.GetComponent<TMP_Text>().text = "Zona Llanos";
+            EditorUtility.SetDirty(variedadesBanner);
+        }
+
+        Transform variedadesTitulo = cloneTransform.Find("[Panel] Variedades/[Text] Titulo");
+        if (variedadesTitulo != null)
+        {
+            variedadesTitulo.GetComponent<TMP_Text>().text = "Variedades recomendadas";
+            EditorUtility.SetDirty(variedadesTitulo);
         }
 
         // Handler del clon
