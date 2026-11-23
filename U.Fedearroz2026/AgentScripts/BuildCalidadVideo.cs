@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEditor;
@@ -38,6 +38,7 @@ public static class BuildCalidadVideo
         Scene escena = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
         Sprite botonSprite = CargarSprite(Generated + "/Boton Beneficio.png");
+        Sprite spriteCuadro = CargarSprite(Generated + "/Cuadro fondo Opaque.png");
         TMP_FontAsset bold = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Fonts + "Roboto-Bold SDF.asset");
         TMP_FontAsset regular = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Fonts + "Roboto-Medium SDF.asset");
 
@@ -126,12 +127,33 @@ public static class BuildCalidadVideo
             grupo.blocksRaycasts = true;
 
             Image fondo = contenidoGo.AddComponent<Image>();
-            fondo.color = Color.black;
+            fondo.color = new Color(0.02f, 0.07f, 0.045f, 1f);
             fondo.raycastTarget = true;
 
-            // ---------- Video ----------
-            GameObject videoGo = CrearUI("[RawImage] Video", contenidoGo.transform);
-            Stretch((RectTransform)videoGo.transform, 0f);
+            // ---------- Tarjeta del título ----------
+            GameObject cuadroTituloGo = CrearUI("[Image] Cuadro Titulo", contenidoGo.transform);
+            Image cuadroTitulo = cuadroTituloGo.AddComponent<Image>();
+            cuadroTitulo.sprite = spriteCuadro;
+            cuadroTitulo.type = Image.Type.Sliced;
+            cuadroTitulo.color = Color.white;
+            cuadroTitulo.raycastTarget = false;
+            Place((RectTransform)cuadroTituloGo.transform, 118f, 204f, 844f, 228f);
+
+            TextMeshProUGUI titulo = CrearTexto(cuadroTituloGo.transform, "[Text] Titulo", "",
+                48f, bold, TextoPrincipal, TextAlignmentOptions.Center);
+            Place(titulo.rectTransform, 22f, 72f, 800f, 90f);
+
+            // ---------- Tarjeta del video ----------
+            GameObject cuadroVideoGo = CrearUI("[Image] Cuadro Video", contenidoGo.transform);
+            Image cuadroVideo = cuadroVideoGo.AddComponent<Image>();
+            cuadroVideo.sprite = spriteCuadro;
+            cuadroVideo.type = Image.Type.Sliced;
+            cuadroVideo.color = Color.white;
+            cuadroVideo.raycastTarget = false;
+            Place((RectTransform)cuadroVideoGo.transform, 92f, 470f, 895f, 935f);
+
+            GameObject videoGo = CrearUI("[RawImage] Video", cuadroVideoGo.transform);
+            Place((RectTransform)videoGo.transform, 35f, 236f, 825f, 464f);
 
             RawImage raw = videoGo.AddComponent<RawImage>();
             raw.texture = rt;
@@ -157,15 +179,10 @@ public static class BuildCalidadVideo
             video.EnableAudioTrack(0, true);
             video.SetTargetAudioSource(0, audio);
 
-            // ---------- Título ----------
-            TextMeshProUGUI titulo = CrearTexto(contenidoGo.transform, "[Text] Titulo", "",
-                46f, bold, TextoPrincipal, TextAlignmentOptions.Center);
-            Place(titulo.rectTransform, 60f, 90f, 960f, 80f);
-
             // ---------- Aviso (sin clip) ----------
-            TextMeshProUGUI aviso = CrearTexto(contenidoGo.transform, "[Text] Aviso",
+            TextMeshProUGUI aviso = CrearTexto(cuadroVideoGo.transform, "[Text] Aviso",
                 "Contenido en preparación", 36f, regular, TextoSecundario, TextAlignmentOptions.Center);
-            Place(aviso.rectTransform, 60f, 880f, 960f, 120f);
+            Place(aviso.rectTransform, 35f, 236f, 825f, 464f);
             aviso.gameObject.SetActive(false);
 
             // ---------- Volver ----------
