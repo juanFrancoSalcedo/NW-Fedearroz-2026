@@ -205,9 +205,9 @@ public static class BuildAdminNfc
 
         UnificarFondoRuleta(escena);
 
-        GameObject boton = CrearBotonAdmin(canvas, "AdminRuleta", "Ruleta");
+        GameObject boton = CrearBotonAdmin(canvas, "AdminRuleta", "Ruleta", 5);
 
-        return "Ruleta: [Button] Admin " + (boton != null ? "OK" : "FALLO") + " · fondo negro";
+        return "Ruleta: [Button] Admin " + (boton != null ? "OK" : "FALLO") + " · fondo negro · 5 clicks";
     }
 
     private static void UnificarFondoRuleta(Scene escena)
@@ -229,7 +229,7 @@ public static class BuildAdminNfc
     /// <summary>
     /// Botón con el mismo aspecto de marca: contenedor Title Container + logo Fedearroz.
     /// </summary>
-    private static GameObject CrearBotonAdmin(Transform canvas, string escenaAdmin, string escenaOrigen)
+    private static GameObject CrearBotonAdmin(Transform canvas, string escenaAdmin, string escenaOrigen, int clicks = 3)
     {
         Transform existente = canvas.Find("[Button] Admin");
         GameObject go;
@@ -297,14 +297,14 @@ public static class BuildAdminNfc
         rtLogo.anchoredPosition = Vector2.zero;
         rtLogo.localScale = Vector3.one;
 
-        ConfigurarBotonAdmin(go, imagen, escenaAdmin, escenaOrigen);
+        ConfigurarBotonAdmin(go, imagen, escenaAdmin, escenaOrigen, clicks);
         go.transform.SetAsLastSibling();
 
         EditorUtility.SetDirty(logo);
         return go;
     }
 
-    private static void ConfigurarBotonAdmin(GameObject go, Image fondo, string escenaAdmin, string escenaOrigen)
+    private static void ConfigurarBotonAdmin(GameObject go, Image fondo, string escenaAdmin, string escenaOrigen, int clicks = 3)
     {
         Button boton = go.GetComponent<Button>();
         if (boton == null) boton = go.AddComponent<Button>();
@@ -315,7 +315,7 @@ public static class BuildAdminNfc
         if (attendant == null) attendant = go.AddComponent<ButtonAdminNfc>();
 
         SerializedObject so = new SerializedObject(attendant);
-        so.FindProperty("clicksNecesarios").intValue = 3;
+        so.FindProperty("clicksNecesarios").intValue = clicks;
         so.FindProperty("ventanaSegundos").floatValue = 2f;
         so.FindProperty("escenaAdmin").stringValue = escenaAdmin;
         so.FindProperty("escenaOrigenPorDefecto").stringValue = escenaOrigen;
