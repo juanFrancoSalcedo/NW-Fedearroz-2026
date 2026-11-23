@@ -16,9 +16,9 @@ public static class BuildTarget1RestartButton
     private const string ScenePath = "Assets/Level/Scenes/Holobox.unity";
     private const string RestartName = "[Button] Reiniciar";
 
-    // Zona libre debajo del banner, alineada a la derecha.
-    private const float X = 630f;
-    private const float Y = 1796f;
+    // Fila que ocupaban los botones del selector, centrada.
+    private const float X = 385f;
+    private const float Y = 1449f;
     private const float W = 310f;
     private const float H = 82f;
 
@@ -37,18 +37,22 @@ public static class BuildTarget1RestartButton
         Transform final = panel.Find("[Screen] Beneficio Presente Final");
         if (final == null) throw new System.Exception("[Screen] Beneficio Presente Final no encontrado.");
 
+        // Plantilla: el boton existente o, si ya se quito el selector, el boton de beneficio.
+        Transform anterior = final.Find(RestartName);
         Transform selector = final.Find("[Panel] Selector");
-        Transform source = selector != null ? selector.Find("[Button] Beneficio presente") : null;
-        if (source == null) throw new System.Exception("[Button] Beneficio presente no encontrado (plantilla).");
+        Transform source = anterior != null
+            ? anterior
+            : selector != null ? selector.Find("[Button] Beneficio presente") : null;
+
+        if (source == null) throw new System.Exception("No se encontro plantilla para el boton de reinicio.");
 
         ManagerTargetOne manager = Object.FindFirstObjectByType<ManagerTargetOne>(FindObjectsInactive.Include);
         if (manager == null) throw new System.Exception("ManagerTargetOne no encontrado.");
 
-        Transform anterior = final.Find(RestartName);
+        GameObject copy = Object.Instantiate(source.gameObject, final, false);
+
         if (anterior != null)
             Object.DestroyImmediate(anterior.gameObject);
-
-        GameObject copy = Object.Instantiate(source.gameObject, final, false);
         copy.name = RestartName;
         copy.SetActive(true);
         copy.transform.SetAsLastSibling();
