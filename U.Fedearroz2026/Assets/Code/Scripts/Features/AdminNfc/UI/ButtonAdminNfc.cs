@@ -16,10 +16,12 @@ public class ButtonAdminNfc : BaseButtonAttendant
     [Tooltip("Si pasa este tiempo sin un click nuevo, se reinicia el contador.")]
     [SerializeField] private float ventanaSegundos = 2f;
 
-    [Tooltip("Ruta de la escena admin (con o sin .unity).")]
+    [Tooltip("Escena admin a abrir: se elige de las escenas habilitadas en Build Settings.")]
+    [ListToEnumEditor(typeof(NfcEscenasBuild), nameof(NfcEscenasBuild.listScenes))]
     [SerializeField] private string escenaAdmin = string.Empty;
 
     [Tooltip("Escena a la que vuelve el admin si no se registró el origen.")]
+    [ListToEnumEditor(typeof(NfcEscenasBuild), nameof(NfcEscenasBuild.listScenes))]
     [SerializeField] private string escenaOrigenPorDefecto = string.Empty;
 
     [Header("Feedback (colores de la paleta)")]
@@ -45,6 +47,10 @@ public class ButtonAdminNfc : BaseButtonAttendant
     private Color objetivo;
     private bool confirmando;
     private float inicioConfirmacion;
+
+#if UNITY_EDITOR
+    private void OnValidate() => NfcEscenasBuild.Refrescar();
+#endif
 
     private void OnEnable()
     {

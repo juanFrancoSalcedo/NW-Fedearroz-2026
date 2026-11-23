@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using B_Extensions;
 using TMPro;
 using UnityEngine;
 
@@ -15,6 +16,7 @@ public class NfcAdminPanel : MonoBehaviour
     [SerializeField] private string proyecto = "holobox";
     [SerializeField] private string titulo = "ADMIN NFC · HOLOBOX";
     [SerializeField] private string ayuda = "Elija un destino y acerque la tarjeta NFC.";
+    [ListToEnumEditor(typeof(NfcEscenasBuild), nameof(NfcEscenasBuild.listScenes))]
     [SerializeField] private string escenaOrigenPorDefecto = "Holobox";
     [SerializeField] private string etiquetaVolver = "VOLVER";
 
@@ -40,6 +42,10 @@ public class NfcAdminPanel : MonoBehaviour
     }
 
     private string slotPendiente = string.Empty;
+
+#if UNITY_EDITOR
+    private void OnValidate() => NfcEscenasBuild.Refrescar();
+#endif
 
     private void Start()
     {

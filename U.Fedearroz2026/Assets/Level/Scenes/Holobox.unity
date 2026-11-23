@@ -26161,7 +26161,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ButtonAdminNfc
   clicksNecesarios: 3
   ventanaSegundos: 2
-  escenaAdmin: Assets/Level/Scenes/AdminHolobox.unity
+  escenaAdmin: AdminHolobox
   escenaOrigenPorDefecto: Holobox
   fondo: {fileID: 1042370394}
   colorReposo: {r: 0, g: 1, b: 0.5882353, a: 0.08627451}

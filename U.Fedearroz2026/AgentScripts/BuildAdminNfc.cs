@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEditor;
@@ -139,7 +139,7 @@ public static class BuildAdminNfc
 
         GameObject boton = CrearBotonAdmin(
             canvas,
-            "Assets/Level/Scenes/AdminHolobox.unity",
+            "AdminHolobox",
             "Holobox",
             new Vector2(150f, 62f));
 
@@ -158,7 +158,7 @@ public static class BuildAdminNfc
 
         GameObject boton = CrearBotonAdmin(
             canvas,
-            "Assets/Level/Scenes/AdminRuleta.unity",
+            "AdminRuleta",
             "Ruleta",
             new Vector2(160f, 64f));
 
