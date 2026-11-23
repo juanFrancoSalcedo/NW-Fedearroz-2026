@@ -20,6 +20,7 @@ public static class BuildCalidadVideo
     private const string Generated = "Assets/Art/2D/UI/Holobox/Generated";
     private const string Fonts = "Assets/ExternalAssets/TextMesh Pro/Resources/Fonts & Materials/";
     private const string Contenido = "Assets/Contenido";
+    private const string VideoPlaceholder = "Assets/Art/espigas.mp4";
 
     private static readonly Color TextoPrincipal = new Color32(240, 248, 244, 255);
     private static readonly Color TextoSecundario = new Color32(186, 227, 212, 200);
@@ -41,6 +42,7 @@ public static class BuildCalidadVideo
         Sprite spriteCuadro = CargarSprite(Generated + "/Cuadro fondo Opaque.png");
         TMP_FontAsset bold = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Fonts + "Roboto-Bold SDF.asset");
         TMP_FontAsset regular = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Fonts + "Roboto-Medium SDF.asset");
+        VideoClip placeholder = AssetDatabase.LoadAssetAtPath<VideoClip>(VideoPlaceholder);
 
         if (bold == null) throw new Exception("Roboto-Bold SDF no encontrado.");
         if (regular == null) regular = bold;
@@ -205,7 +207,7 @@ public static class BuildCalidadVideo
             SerializedProperty clips = so.FindProperty("clips");
             clips.arraySize = botones.Count;
             for (int i = 0; i < botones.Count; i++)
-                clips.GetArrayElementAtIndex(i).objectReferenceValue = null;
+                clips.GetArrayElementAtIndex(i).objectReferenceValue = placeholder;
 
             SerializedProperty titulosProp = so.FindProperty("titulos");
             titulosProp.arraySize = titulos.Length;

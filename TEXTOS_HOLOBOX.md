@@ -1,4 +1,4 @@
-# Textos de la experiencia Holobox · Fedearroz 2026
+﻿# Textos de la experiencia Holobox · Fedearroz 2026
 
 > **Cómo usar este archivo**
 > 1. Escribe el contenido definitivo en la columna **Texto final**.
@@ -230,13 +230,13 @@ Asigna el archivo en `[Panel] Target N/[Screen] Holobox Target N/[Screen] Video 
 
 | Target | # | Botón | Título en pantalla | Archivo de video |
 |---|---|---|---|---|
-| Target 3 | 0 | Calidad industrial | Calidad industrial | _(pendiente)_ |
-| Target 3 | 1 | Calidad de cocción | Calidad de cocción | _(pendiente)_ |
-| Target 3 | 2 | Nutrición | Nutrición | _(pendiente)_ |
-| Target 4 | 0 | Calidad genética | Calidad genética | _(pendiente)_ |
-| Target 4 | 1 | Calidad sanitaria | Calidad sanitaria | _(pendiente)_ |
-| Target 4 | 2 | Calidad fisiológica | Calidad fisiológica | _(pendiente)_ |
-| Target 4 | 3 | Calidad física | Calidad física | _(pendiente)_ |
+| Target 3 | 0 | Calidad industrial | Calidad industrial | _(placeholder: espigas.mp4)_ |
+| Target 3 | 1 | Calidad de cocción | Calidad de cocción | _(placeholder: espigas.mp4)_ |
+| Target 3 | 2 | Nutrición | Nutrición | _(placeholder: espigas.mp4)_ |
+| Target 4 | 0 | Calidad genética | Calidad genética | _(placeholder: espigas.mp4)_ |
+| Target 4 | 1 | Calidad sanitaria | Calidad sanitaria | _(placeholder: espigas.mp4)_ |
+| Target 4 | 2 | Calidad fisiológica | Calidad fisiológica | _(placeholder: espigas.mp4)_ |
+| Target 4 | 3 | Calidad física | Calidad física | _(placeholder: espigas.mp4)_ |
 
 ---
 
