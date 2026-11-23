@@ -203,9 +203,27 @@ public static class BuildAdminNfc
         Transform canvas = BuscarEnEscena(escena, "Canvas (NFC)");
         if (canvas == null) throw new Exception("Canvas (NFC) no encontrado.");
 
+        UnificarFondoRuleta(escena);
+
         GameObject boton = CrearBotonAdmin(canvas, "AdminRuleta", "Ruleta");
 
-        return "Ruleta: [Button] Admin " + (boton != null ? "OK" : "FALLO");
+        return "Ruleta: [Button] Admin " + (boton != null ? "OK" : "FALLO") + " · fondo negro";
+    }
+
+    private static void UnificarFondoRuleta(Scene escena)
+    {
+        foreach (GameObject raiz in escena.GetRootGameObjects())
+        {
+            foreach (Camera camara in raiz.GetComponentsInChildren<Camera>(true))
+            {
+                if (camara.name != "Camera L" && camara.name != "Camera R")
+                    continue;
+
+                camara.clearFlags = CameraClearFlags.SolidColor;
+                camara.backgroundColor = Color.black;
+                EditorUtility.SetDirty(camara);
+            }
+        }
     }
 
     /// <summary>
@@ -229,11 +247,11 @@ public static class BuildAdminNfc
         }
 
         RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0.5f, 0.5f);
-        rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.anchorMin = new Vector2(0.5f, 1f);
+        rt.anchorMax = new Vector2(0.5f, 1f);
         rt.pivot = new Vector2(0.5f, 0.5f);
         rt.sizeDelta = new Vector2(392f, 100f);
-        rt.anchoredPosition = new Vector2(0f, 280f);
+        rt.anchoredPosition = new Vector2(0f, -260f);
         rt.localScale = Vector3.one;
         rt.localEulerAngles = Vector3.zero;
 
