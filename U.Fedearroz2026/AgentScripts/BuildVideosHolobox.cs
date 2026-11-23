@@ -42,23 +42,10 @@ public static class BuildVideosHolobox
         vpIntro.clip = Clip("1. beneficio futuro.mp4");
         vpIntro.isLooping = false;
 
-        AspectRatioFitter afIntro = rawIntro.GetComponent<AspectRatioFitter>();
-        if (afIntro == null) afIntro = rawIntro.gameObject.AddComponent<AspectRatioFitter>();
-        afIntro.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-        afIntro.aspectRatio = 720f / 1280f;
-
-        RectTransform rtIntro = (RectTransform)rawIntro;
-        rtIntro.anchorMin = Vector2.zero;
-        rtIntro.anchorMax = Vector2.one;
-        rtIntro.offsetMin = Vector2.zero;
-        rtIntro.offsetMax = Vector2.zero;
-
         Transform cardIntro = rawIntro.parent;
-        if (cardIntro.GetComponent<RectMask2D>() == null)
-            cardIntro.gameObject.AddComponent<RectMask2D>();
+        ConfigurarVentana(cardIntro, rawIntro, true);
 
         EditorUtility.SetDirty(vpIntro);
-        EditorUtility.SetDirty(afIntro);
 
         // ---------- Calidad Target 3 / 4 ----------
         SetClips(target3.Find("[Screen] Video Calidad"),
@@ -66,6 +53,9 @@ public static class BuildVideosHolobox
 
         SetClips(target4.Find("[Screen] Video Calidad"),
             Clip("4.1.mp4"), Clip("4.2.mp4"), Clip("4.3.mp4"), null);
+
+        ConfigurarCalidad(target3);
+        ConfigurarCalidad(target4);
 
         // Las RenderTexture deben tener el aspecto del video para no deformarlo.
         AjustarRT("Assets/Contenido/IntroT2.renderTexture", 720, 1280);
@@ -77,6 +67,9 @@ public static class BuildVideosHolobox
 
         AddDetail(target2, "[Screen] Detalle Sistema Riego", "2. riego.mp4", rt);
         AddDetail(target2, "[Screen] Detalle Sistema Secano", "2. secano.mp4", rt);
+        AddDetail(target2, "[Screen] Detalle Alta Temperatura", "2. Alta temperatura.mp4", rt);
+        AddDetail(target2, "[Screen] Detalle Alta Radiación", "2. alta radiacion.mp4", rt);
+        AddDetail(target2, "[Screen] Detalle Baja Radiación", "2. baja radiacion.mp4", rt);
         AddDetail(target2, "[Screen] Detalle Alta Presión de Enfermedades", "alta presion enfermedades.mp4", rt);
         AddDetail(target2, "[Screen] Detalle Baja Presión de Enfermedades", "baja presion enfermedades.mp4", rt);
 
@@ -84,7 +77,7 @@ public static class BuildVideosHolobox
         EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
 
-        return "Videos asignados: intro, Target 3/4 y 4 detalles de Target 2.";
+        return "Videos asignados: intro, Target 3/4 y 7 detalles de Target 2.";
     }
 
     private static void SetClips(Transform pantalla, params VideoClip[] clips)
@@ -136,7 +129,7 @@ public static class BuildVideosHolobox
         rtCont.anchorMin = new Vector2(0.5f, 0.5f);
         rtCont.anchorMax = new Vector2(0.5f, 0.5f);
         rtCont.pivot = new Vector2(0.5f, 0.5f);
-        rtCont.sizeDelta = new Vector2(906f, 923f);
+        rtCont.sizeDelta = new Vector2(870f, 880f);
         rtCont.anchoredPosition = new Vector2(0f, 40f);
 
         Transform variedades = contenido.Find("[Panel] Variedades Planta");
@@ -146,6 +139,25 @@ public static class BuildVideosHolobox
             contenedor.transform.SetSiblingIndex(variedades.GetSiblingIndex());
         else if (mapa != null)
             contenedor.transform.SetSiblingIndex(mapa.GetSiblingIndex());
+
+        // Marco visible encima del video (solo el borde de la tarjeta).
+        Transform cuadro = contenido.Find("[Image] Cuadro");
+        Image imgCuadro = cuadro != null ? cuadro.GetComponent<Image>() : null;
+
+        if (imgCuadro != null && imgCuadro.sprite != null)
+        {
+            AgregarMarco(contenido, imgCuadro.sprite, imgCuadro.pixelsPerUnitMultiplier,
+                new Vector2(0f, 40f), new Vector2(906f, 923f), false);
+
+            Transform marco = contenido.Find("[Image] Marco Video");
+            if (marco != null)
+            {
+                if (variedades != null)
+                    marco.SetSiblingIndex(variedades.GetSiblingIndex());
+                else if (mapa != null)
+                    marco.SetSiblingIndex(mapa.GetSiblingIndex());
+            }
+        }
 
         GameObject go = new GameObject("[RawImage] Video Detalle",
             typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage), typeof(AspectRatioFitter),
@@ -157,7 +169,7 @@ public static class BuildVideosHolobox
         rtGo.anchorMin = new Vector2(0.5f, 0.5f);
         rtGo.anchorMax = new Vector2(0.5f, 0.5f);
         rtGo.pivot = new Vector2(0.5f, 0.5f);
-        rtGo.sizeDelta = new Vector2(906f, 923f);
+        rtGo.sizeDelta = new Vector2(870f, 880f);
         rtGo.anchoredPosition = Vector2.zero;
         rtGo.localScale = Vector3.one;
 
@@ -216,6 +228,115 @@ public static class BuildVideosHolobox
         EditorUtility.SetDirty(grupo);
         EditorUtility.SetDirty(vp);
         EditorUtility.SetDirty(video);
+    }
+
+    private static void ConfigurarCalidad(Transform target)
+    {
+        Transform pantalla = target.Find("[Screen] Video Calidad");
+        if (pantalla == null) throw new System.Exception("Sin pantalla de video de calidad.");
+
+        Transform tarjeta = pantalla.Find("[Panel] Contenido/[Image] Cuadro Video");
+        Transform raw = tarjeta != null ? tarjeta.Find("[RawImage] Video") : null;
+
+        if (tarjeta == null || raw == null)
+            throw new System.Exception("Sin tarjeta/video en la pantalla de calidad.");
+
+        ConfigurarVentana(tarjeta, raw, false);
+    }
+
+    /// <summary>
+    /// Mete el video en un contenedor interior (deja ver el borde de la tarjeta)
+    /// y agrega un marco visible encima del video.
+    /// </summary>
+    private static void ConfigurarVentana(Transform tarjeta, Transform raw, bool envelope)
+    {
+        Image imgTarjeta = tarjeta.GetComponent<Image>();
+        Sprite sprite = imgTarjeta != null ? imgTarjeta.sprite : null;
+        float ppu = imgTarjeta != null ? imgTarjeta.pixelsPerUnitMultiplier : 1f;
+
+        Transform cont = tarjeta.Find("[Panel] Video");
+        if (cont == null)
+        {
+            GameObject go = new GameObject("[Panel] Video", typeof(RectTransform), typeof(RectMask2D));
+            go.layer = 5;
+            go.transform.SetParent(tarjeta, false);
+            cont = go.transform;
+        }
+        else if (cont.GetComponent<RectMask2D>() == null)
+        {
+            cont.gameObject.AddComponent<RectMask2D>();
+        }
+
+        RectTransform rtCont = (RectTransform)cont;
+        rtCont.anchorMin = Vector2.zero;
+        rtCont.anchorMax = Vector2.one;
+        rtCont.offsetMin = new Vector2(20f, 20f);
+        rtCont.offsetMax = new Vector2(-20f, -20f);
+        rtCont.localScale = Vector3.one;
+
+        raw.SetParent(cont, false);
+
+        RectTransform rtRaw = (RectTransform)raw;
+        rtRaw.anchorMin = Vector2.zero;
+        rtRaw.anchorMax = Vector2.one;
+        rtRaw.offsetMin = Vector2.zero;
+        rtRaw.offsetMax = Vector2.zero;
+        rtRaw.localScale = Vector3.one;
+
+        AspectRatioFitter aspecto = raw.GetComponent<AspectRatioFitter>();
+        if (aspecto == null) aspecto = raw.gameObject.AddComponent<AspectRatioFitter>();
+        aspecto.aspectMode = envelope
+            ? AspectRatioFitter.AspectMode.EnvelopeParent
+            : AspectRatioFitter.AspectMode.FitInParent;
+
+        if (sprite != null)
+            AgregarMarco(tarjeta, sprite, ppu, Vector2.zero, Vector2.zero, true);
+
+        EditorUtility.SetDirty(rtCont);
+        EditorUtility.SetDirty(rtRaw);
+        EditorUtility.SetDirty(aspecto);
+    }
+
+    private static void AgregarMarco(Transform padre, Sprite sprite, float ppu,
+        Vector2 posicion, Vector2 tamano, bool estirar)
+    {
+        Transform anterior = padre.Find("[Image] Marco Video");
+        if (anterior != null) Object.DestroyImmediate(anterior.gameObject);
+
+        GameObject go = new GameObject("[Image] Marco Video",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        go.layer = 5;
+        go.transform.SetParent(padre, false);
+
+        Image img = go.GetComponent<Image>();
+        img.sprite = sprite;
+        img.type = Image.Type.Sliced;
+        img.fillCenter = false;
+        img.color = Color.white;
+        img.raycastTarget = false;
+        img.pixelsPerUnitMultiplier = ppu;
+
+        RectTransform rt = (RectTransform)go.transform;
+        if (estirar)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+        }
+        else
+        {
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = tamano;
+            rt.anchoredPosition = posicion;
+        }
+
+        rt.localScale = Vector3.one;
+        rt.SetAsLastSibling();
+        EditorUtility.SetDirty(img);
+        EditorUtility.SetDirty(rt);
     }
 
     private static void AjustarRT(string ruta, int ancho, int alto)
