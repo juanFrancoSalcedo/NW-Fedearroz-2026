@@ -9,6 +9,9 @@ using UnityEngine.UI;
 /// </summary>
 public class DetalleBajaEnfermedadesTransition : MonoBehaviour
 {
+    [Header("Video")]
+    [SerializeField] private DetalleVideo video;
+
     [Header("Planta")]
     [SerializeField] private RectTransform planta;
 
@@ -124,6 +127,9 @@ public class DetalleBajaEnfermedadesTransition : MonoBehaviour
 
     private void Preparar()
     {
+        if (video != null)
+            video.Preparar();
+
         DOTween.Kill(planta);
         DOTween.Kill(variedades);
 
@@ -175,6 +181,10 @@ public class DetalleBajaEnfermedadesTransition : MonoBehaviour
     private IEnumerator Reproducir()
     {
         yield return null;
+
+        if (video != null)
+            video.Reproducir();
+
         yield return new WaitForSeconds(retardoInicio);
 
         if (planta != null)
@@ -228,6 +238,9 @@ public class DetalleBajaEnfermedadesTransition : MonoBehaviour
 
     private void ApagarPlantaYCirculo()
     {
+        if (video != null)
+            video.Ocultar(duracionApagado);
+
         if (planta != null)
         {
             Graphic grafico = planta.GetComponent<Graphic>();

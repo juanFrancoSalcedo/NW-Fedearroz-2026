@@ -11,6 +11,9 @@ using UnityEngine.UI;
 /// </summary>
 public class DetalleClimaTransition : MonoBehaviour
 {
+    [Header("Video")]
+    [SerializeField] private DetalleVideo video;
+
     [Header("Fondo")]
     [SerializeField] private Image cuadroWarm;
 
@@ -163,6 +166,9 @@ public class DetalleClimaTransition : MonoBehaviour
 
     private void Preparar()
     {
+        if (video != null)
+            video.Preparar();
+
         DOTween.Kill(plantaSana);
         DOTween.Kill(plantaEstres);
         DOTween.Kill(variedades);
@@ -227,6 +233,9 @@ public class DetalleClimaTransition : MonoBehaviour
     {
         // Deja correr el primer frame para que el resto de la pantalla quede lista.
         yield return null;
+
+        if (video != null)
+            video.Reproducir();
 
         if (cuadroWarm != null)
             cuadroWarm.DOFade(1f, duracionFondo).SetEase(Ease.InOutQuad);
@@ -298,6 +307,9 @@ public class DetalleClimaTransition : MonoBehaviour
 
     private void ApagarCirculo()
     {
+        if (video != null)
+            video.Ocultar(duracionApagadoCirculo);
+
         if (cuadroWarm != null)
             cuadroWarm.DOFade(0f, duracionApagadoCirculo).SetEase(Ease.InOutQuad);
 

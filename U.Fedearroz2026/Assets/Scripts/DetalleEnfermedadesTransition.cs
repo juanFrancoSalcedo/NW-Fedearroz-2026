@@ -10,6 +10,9 @@ using UnityEngine.UI;
 /// </summary>
 public class DetalleEnfermedadesTransition : MonoBehaviour
 {
+    [Header("Video")]
+    [SerializeField] private DetalleVideo video;
+
     [Header("Etapas (plantas)")]
     [SerializeField] private List<Image> etapas = new List<Image>();
 
@@ -134,6 +137,9 @@ public class DetalleEnfermedadesTransition : MonoBehaviour
 
     private void Preparar()
     {
+        if (video != null)
+            video.Preparar();
+
         for (int i = 0; i < etapas.Count; i++)
         {
             Image etapa = etapas[i];
@@ -185,6 +191,10 @@ public class DetalleEnfermedadesTransition : MonoBehaviour
     private IEnumerator Reproducir()
     {
         yield return null;
+
+        if (video != null)
+            video.Reproducir();
+
         yield return new WaitForSeconds(retardoInicio);
 
         if (etapas.Count == 0 || etapas[0] == null)
@@ -255,6 +265,9 @@ public class DetalleEnfermedadesTransition : MonoBehaviour
 
     private void ApagarPlantasYCirculo()
     {
+        if (video != null)
+            video.Ocultar(duracionApagado);
+
         foreach (Image etapa in etapas)
             if (etapa != null)
                 etapa.DOFade(0f, duracionApagado).SetEase(Ease.InOutQuad);

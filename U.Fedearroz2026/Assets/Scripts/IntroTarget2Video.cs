@@ -2,6 +2,7 @@ using System.Collections;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.Video;
 
 /// <summary>
@@ -83,6 +84,10 @@ public class IntroTarget2Video : MonoBehaviour
             MostrarMenu();
             yield break;
         }
+
+        AspectRatioFitter aspecto = videoPlayer.GetComponent<AspectRatioFitter>();
+        if (aspecto != null)
+            aspecto.aspectRatio = (float)videoPlayer.clip.width / videoPlayer.clip.height;
 
         videoPlayer.Prepare();
 

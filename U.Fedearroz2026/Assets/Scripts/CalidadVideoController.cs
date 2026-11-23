@@ -123,6 +123,13 @@ public class CalidadVideoController : MonoBehaviour
         VideoClip clip = ObtenerClip(indice);
         string nombre = ObtenerTitulo(indice);
 
+        if (clip != null && videoPlayer != null)
+        {
+            AspectRatioFitter aspecto = videoPlayer.GetComponent<AspectRatioFitter>();
+            if (aspecto != null)
+                aspecto.aspectRatio = (float)clip.width / clip.height;
+        }
+
         if (titulo != null)
             titulo.text = nombre;
 
