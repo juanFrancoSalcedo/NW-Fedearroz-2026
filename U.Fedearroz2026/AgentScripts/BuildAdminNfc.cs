@@ -87,7 +87,7 @@ public static class BuildAdminNfc
         ConstruirAdmin(
             holobox: false,
             titulo: "ADMIN NFC · RULETA",
-            ayuda: "Elija un destino, pulse ASIGNAR y acerque la tarjeta NFC.",
+            ayuda: "ASIGNAR vincula una tarjeta · GRABAR escribe el NDEF en una tarjeta nueva.",
             proyecto: "ruleta",
             escenaOrigen: "Ruleta",
             etiquetaVolver: "VOLVER A RULETA",
@@ -436,7 +436,8 @@ public static class BuildAdminNfc
         captura = captureGo.GetComponent<NfcCapture>();
 
         GameObject readerGo = new GameObject("[Handler] NfcReader", typeof(NFCReaderAndroid));
-        readerGo.GetComponent<NFCReaderAndroid>().control = null;
+        NFCReaderAndroid lector = readerGo.GetComponent<NFCReaderAndroid>();
+        lector.control = null;
 
         GameObject pantallaGo = new GameObject("[Handler] Admin Pantalla", typeof(AdminModoPantalla));
         SerializedObject soPantalla = new SerializedObject(pantallaGo.GetComponent<AdminModoPantalla>());
@@ -514,6 +515,14 @@ public static class BuildAdminNfc
             UnityEventTools.AddStringPersistentListener(verificar.onClick, panel.Verificar, botones[i].Clave);
             UnityEventTools.AddStringPersistentListener(limpiar.onClick, panel.Limpiar, botones[i].Clave);
 
+            if (!holobox)
+            {
+                Button grabar = CrearBoton(card.transform, "[Button] Slot Grabar",
+                    "GRABAR \"" + botones[i].Clave + "\"", TinteAsignar, 22f);
+                Place((RectTransform)grabar.transform, 800f, botonesY, 260f, botonesAlto);
+                UnityEventTools.AddStringPersistentListener(grabar.onClick, panel.Grabar, botones[i].Clave);
+            }
+
             SerializedObject soCard = new SerializedObject(fila);
             soCard.FindProperty("clave").stringValue = botones[i].Clave;
             soCard.FindProperty("destino").objectReferenceValue = destino;
@@ -565,7 +574,7 @@ public static class BuildAdminNfc
 
         TextMeshProUGUI pie = CrearTexto(
             screen.transform, "[Text] Pie",
-            "La configuración se guarda en este equipo · 3 clicks en el botón NFC para volver a entrar",
+            "La configuración se guarda en este equipo · varios clicks en el botón NFC para volver a entrar",
             holobox ? 22f : 20f, _regular, new Color(0.729f, 0.890f, 0.831f, 0.55f),
             TextAlignmentOptions.Center);
         Place(pie.rectTransform, margen, botonesInferioresY + botonesInferioresAlto + 18f, contenidoAncho, 44f);
@@ -582,6 +591,8 @@ public static class BuildAdminNfc
         soPanel.FindProperty("textoVolver").objectReferenceValue = null;
         soPanel.FindProperty("estado").objectReferenceValue = estado;
         soPanel.FindProperty("captura").objectReferenceValue = captura;
+        soPanel.FindProperty("permitirGrabar").boolValue = !holobox;
+        soPanel.FindProperty("lector").objectReferenceValue = lector;
 
         SerializedProperty listaFilas = soPanel.FindProperty("filas");
         listaFilas.arraySize = filas.Count;

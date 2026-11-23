@@ -7,14 +7,37 @@ public class NFCReaderAndroid : MonoBehaviour
     [Tooltip("Opcional: objeto ControlNFC para compatibilidad con el flujo clásico (Proyecto B por UID).")]
     public ControlNFC control;
 
+    public readonly struct ResultadoEscritura
+    {
+        public readonly string Texto;
+        public readonly string Uid;
+        public readonly bool Ok;
+        public readonly string Error;
+
+        public ResultadoEscritura(string texto, string uid, bool ok, string error)
+        {
+            Texto = texto;
+            Uid = uid;
+            Ok = ok;
+            Error = error;
+        }
+    }
+
     AndroidJavaObject nfcAdapter;
     AndroidJavaObject activity;
     AndroidJavaProxy readerCallback;
     readonly Queue<NfcModel> lecturas = new Queue<NfcModel>();
+    readonly Queue<ResultadoEscritura> escrituras = new Queue<ResultadoEscritura>();
+
+    string textoPendiente = string.Empty;
+    readonly object candado = new object();
 
     const int FLAG_READER_NFC_A = 0x01;
 
     bool isAndroid;
+
+    /// <summary>Se dispara cuando termina una grabación NDEF (éxito o error).</summary>
+    public event System.Action<ResultadoEscritura> OnEscrituraResultado;
 
     void Start()
     {
@@ -35,7 +58,7 @@ public class NFCReaderAndroid : MonoBehaviour
         if (nfcAdapter == null)
             Debug.LogError("Este dispositivo no tiene NFC");
 
-        readerCallback = new ReaderCallback(lecturas);
+        readerCallback = new ReaderCallback(lecturas, escrituras, this);
     }
 
     void OnApplicationFocus(bool focus)
@@ -54,7 +77,26 @@ public class NFCReaderAndroid : MonoBehaviour
     {
         if (!isAndroid) return;
 
+        // Resultado de las grabaciones
+        while (true)
+        {
+            ResultadoEscritura resultado;
+
+            lock (escrituras)
+            {
+                if (escrituras.Count == 0)
+                    break;
+
+                resultado = escrituras.Dequeue();
+            }
+
+            Debug.Log($"[NFC] Grabación NDEF '{resultado.Texto}' -> {(resultado.Ok ? "OK" : resultado.Error)}");
+            OnEscrituraResultado?.Invoke(resultado);
+        }
+
+        // Lecturas normales
         lock (lecturas)
+        {
             while (lecturas.Count > 0)
             {
                 NfcModel modelo = lecturas.Dequeue();
@@ -64,19 +106,159 @@ public class NFCReaderAndroid : MonoBehaviour
                 if (control != null)
                     control.OnTagDetected(modelo.Uid);
             }
+        }
     }
+
+    // =====================================================================
+    // Grabación NDEF
+    // =====================================================================
+
+    /// <summary>Deja preparado el texto que se escribirá en la próxima tarjeta que se acerque.</summary>
+    public void SolicitarEscritura(string texto)
+    {
+        lock (candado)
+            textoPendiente = texto ?? string.Empty;
+    }
+
+    public void CancelarEscritura()
+    {
+        lock (candado)
+            textoPendiente = string.Empty;
+    }
+
+    public bool HayEscrituraPendiente
+    {
+        get { lock (candado) return !string.IsNullOrEmpty(textoPendiente); }
+    }
+
+    private string TomarTextoPendiente()
+    {
+        lock (candado)
+        {
+            string texto = textoPendiente;
+            textoPendiente = string.Empty;
+            return texto;
+        }
+    }
+
+    private void EncolarEscritura(string texto, string uid, bool ok, string error)
+    {
+        lock (escrituras)
+            escrituras.Enqueue(new ResultadoEscritura(texto, uid, ok, error));
+    }
+
+    private bool EscribirEnTag(AndroidJavaObject tag, string texto, out string error)
+    {
+        error = string.Empty;
+
+        try
+        {
+            byte[] mensaje = ConstruirMensajeTexto(texto);
+
+            using (var ndefClass = new AndroidJavaClass("android.nfc.tech.Ndef"))
+            using (var ndef = ndefClass.CallStatic<AndroidJavaObject>("get", tag))
+            {
+                if (ndef != null)
+                {
+                    if (!ndef.Call<bool>("isWritable"))
+                    {
+                        error = "La tarjeta es de sólo lectura.";
+                        return false;
+                    }
+
+                    int maximo = ndef.Call<int>("getMaxSize");
+                    if (maximo < mensaje.Length)
+                    {
+                        error = $"La tarjeta es muy pequeña ({maximo} < {mensaje.Length} bytes).";
+                        return false;
+                    }
+
+                    ndef.Call("connect");
+
+                    using (var mensajeJava = new AndroidJavaObject("android.nfc.NdefMessage", mensaje))
+                        ndef.Call("writeNdefMessage", mensajeJava);
+
+                    ndef.Call("close");
+                    return true;
+                }
+            }
+
+            // Tarjeta sin formatear (NTAG en blanco)
+            using (var formatableClass = new AndroidJavaClass("android.nfc.tech.NdefFormatable"))
+            using (var formatable = formatableClass.CallStatic<AndroidJavaObject>("get", tag))
+            {
+                if (formatable == null)
+                {
+                    error = "La tarjeta no soporta NDEF.";
+                    return false;
+                }
+
+                formatable.Call("connect");
+
+                using (var mensajeJava = new AndroidJavaObject("android.nfc.NdefMessage", mensaje))
+                    formatable.Call("format", mensajeJava);
+
+                formatable.Call("close");
+                return true;
+            }
+        }
+        catch (System.Exception e)
+        {
+            error = e.Message;
+            return false;
+        }
+    }
+
+    /// <summary>NDEF Text record (well-known "T"), UTF-8, idioma "es" — el formato que lee NfcHandler.</summary>
+    private static byte[] ConstruirMensajeTexto(string texto)
+    {
+        byte[] contenido = Encoding.UTF8.GetBytes(texto ?? string.Empty);
+        byte[] idioma = Encoding.ASCII.GetBytes("es");
+
+        int largoPayload = 1 + idioma.Length + contenido.Length;
+        byte[] mensaje = new byte[4 + largoPayload];
+
+        mensaje[0] = 0xD1;                      // MB + ME + SR + TNF well-known
+        mensaje[1] = 0x01;                      // largo del tipo
+        mensaje[2] = (byte)largoPayload;        // largo del payload
+        mensaje[3] = 0x54;                      // 'T'
+        mensaje[4] = (byte)idioma.Length;       // status: UTF-8 + largo del idioma
+        System.Array.Copy(idioma, 0, mensaje, 5, idioma.Length);
+        System.Array.Copy(contenido, 0, mensaje, 5 + idioma.Length, contenido.Length);
+
+        return mensaje;
+    }
+
+    // =====================================================================
+    // Lectura
+    // =====================================================================
 
     class ReaderCallback : AndroidJavaProxy
     {
         readonly Queue<NfcModel> cola;
+        readonly Queue<ResultadoEscritura> escrituras;
+        readonly NFCReaderAndroid lector;
 
-        public ReaderCallback(Queue<NfcModel> c)
-            : base("android.nfc.NfcAdapter$ReaderCallback") { cola = c; }
+        public ReaderCallback(Queue<NfcModel> c, Queue<ResultadoEscritura> e, NFCReaderAndroid l)
+            : base("android.nfc.NfcAdapter$ReaderCallback")
+        {
+            cola = c;
+            escrituras = e;
+            lector = l;
+        }
 
         void onTagDiscovered(AndroidJavaObject tag)
         {
             byte[] id = tag.Call<byte[]>("getId");
             string uid = System.BitConverter.ToString(id).Replace("-", "");
+
+            string texto = lector.TomarTextoPendiente();
+
+            if (!string.IsNullOrEmpty(texto))
+            {
+                bool ok = lector.EscribirEnTag(tag, texto, out string error);
+                lector.EncolarEscritura(texto, uid, ok, error);
+            }
 
             string contenido = LeerNdef(tag);
             if (string.IsNullOrEmpty(contenido))

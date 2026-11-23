@@ -31,6 +31,13 @@ public class NfcAdminPanel : MonoBehaviour
     [SerializeField] private NfcCapture captura;
     [SerializeField] private bool guardarNdef = true;
 
+    [Header("Grabación NDEF (Ruleta)")]
+    [Tooltip("Permite escribir el valor NDEF en tarjetas nuevas desde el admin.")]
+    [SerializeField] private bool permitirGrabar = false;
+
+    [Tooltip("Lector NFC de la escena (NFCReaderAndroid) que ejecuta la grabación.")]
+    [SerializeField] private NFCReaderAndroid lector;
+
     [Header("Valores por defecto de la escena (sólo lectura)")]
     [SerializeField] private List<SlotPorDefecto> porDefecto = new List<SlotPorDefecto>();
 
@@ -64,12 +71,21 @@ public class NfcAdminPanel : MonoBehaviour
             captura.OnCaptura.RemoveListener(HandleCaptura);
             captura.OnCaptura.AddListener(HandleCaptura);
         }
+
+        if (lector != null)
+            lector.OnEscrituraResultado += HandleEscrituraResultado;
     }
 
     private void OnDisable()
     {
         if (captura != null)
             captura.OnCaptura.RemoveListener(HandleCaptura);
+
+        if (lector != null)
+        {
+            lector.OnEscrituraResultado -= HandleEscrituraResultado;
+            lector.CancelarEscritura();
+        }
     }
 
     // ---------- Botones ----------
@@ -81,6 +97,8 @@ public class NfcAdminPanel : MonoBehaviour
             estado?.Mostrar("No hay NfcCapture en la escena.", TipoEstadoNfc.Error);
             return;
         }
+
+        lector?.CancelarEscritura();
 
         slotPendiente = clave;
         captura.IniciarAsignacion(clave);
@@ -96,10 +114,42 @@ public class NfcAdminPanel : MonoBehaviour
             return;
         }
 
+        lector?.CancelarEscritura();
+
         slotPendiente = clave;
         captura.IniciarVerificacion(clave);
         RefrescarTodo();
         estado?.Mostrar($"Acerque la tarjeta de \"{clave}\" para verificar...", TipoEstadoNfc.Esperando);
+    }
+
+    public void Grabar(string clave)
+    {
+        if (!permitirGrabar)
+            return;
+
+        if (Application.platform != RuntimePlatform.Android)
+        {
+            estado?.Mostrar("La grabación NDEF sólo funciona desde el teléfono (Android).", TipoEstadoNfc.Error);
+            return;
+        }
+
+        if (lector == null)
+        {
+            estado?.Mostrar("Falta el lector NFC (NFCReaderAndroid) en la escena.", TipoEstadoNfc.Error);
+            return;
+        }
+
+        if (captura == null)
+        {
+            estado?.Mostrar("Falta NfcCapture en la escena.", TipoEstadoNfc.Error);
+            return;
+        }
+
+        lector.SolicitarEscritura(clave);
+        slotPendiente = clave;
+        captura.IniciarGrabacion(clave);
+        RefrescarTodo();
+        estado?.Mostrar($"Acerque una tarjeta NUEVA (NTAG) y manténgala para grabar NDEF \"{clave}\"...", TipoEstadoNfc.Esperando);
     }
 
     public void Limpiar(string clave)
@@ -109,6 +159,7 @@ public class NfcAdminPanel : MonoBehaviour
         if (slotPendiente == clave)
         {
             captura?.Cancelar();
+            lector?.CancelarEscritura();
             slotPendiente = string.Empty;
         }
 
@@ -126,6 +177,7 @@ public class NfcAdminPanel : MonoBehaviour
         NfcAdminStore.ClearTodo(proyecto, claves);
 
         captura?.Cancelar();
+        lector?.CancelarEscritura();
         slotPendiente = string.Empty;
         RefrescarTodo();
         estado?.Mostrar("Valores restaurados: se usan las tarjetas configuradas en la escena.", TipoEstadoNfc.Neutro);
@@ -143,6 +195,10 @@ public class NfcAdminPanel : MonoBehaviour
             slot = captura.Slot;
 
         if (string.IsNullOrEmpty(slot))
+            return;
+
+        // La grabación se resuelve cuando el lector reporta el resultado
+        if (captura != null && captura.Modo == ModoCaptura.Grabar)
             return;
 
         string detalle = $"Leído: {capturaNfc.Uid}";
@@ -201,8 +257,32 @@ public class NfcAdminPanel : MonoBehaviour
     private void TerminarEspera()
     {
         captura?.Cancelar();
+        lector?.CancelarEscritura();
         slotPendiente = string.Empty;
         RefrescarTodo();
+    }
+
+    private void HandleEscrituraResultado(NFCReaderAndroid.ResultadoEscritura resultado)
+    {
+        if (captura == null || captura.Modo != ModoCaptura.Grabar)
+            return;
+
+        string slot = slotPendiente;
+        if (string.IsNullOrEmpty(slot))
+            return;
+
+        if (!resultado.Ok)
+        {
+            estado?.Mostrar($"No se pudo grabar \"{resultado.Texto}\": {resultado.Error}", TipoEstadoNfc.Error);
+            TerminarEspera();
+            return;
+        }
+
+        NfcAdminStore.SetUid(proyecto, slot, resultado.Uid);
+        NfcAdminStore.SetContenido(proyecto, slot, resultado.Texto);
+
+        estado?.Mostrar($"Tarjeta grabada: NDEF \"{resultado.Texto}\" · vinculada a \"{slot}\".", TipoEstadoNfc.Ok);
+        TerminarEspera();
     }
 
     private void RefrescarTodo()

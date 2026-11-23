@@ -8,7 +8,8 @@ public enum ModoCaptura
 {
     Ninguno,
     Asignar,
-    Verificar
+    Verificar,
+    Grabar
 }
 
 [Serializable]
@@ -94,6 +95,14 @@ public class NfcCapture : MonoBehaviour
         Slot = slot ?? string.Empty;
         buffer = string.Empty;
         Debug.Log($"[NFC] Esperando tarjeta para verificar: {Slot}");
+    }
+
+    public void IniciarGrabacion(string slot)
+    {
+        Modo = ModoCaptura.Grabar;
+        Slot = slot ?? string.Empty;
+        buffer = string.Empty;
+        Debug.Log($"[NFC] Esperando tarjeta NUEVA para grabar NDEF: {Slot}");
     }
 
     public void Cancelar()
