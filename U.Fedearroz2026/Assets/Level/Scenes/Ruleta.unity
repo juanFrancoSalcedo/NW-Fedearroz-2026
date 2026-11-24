@@ -557,7 +557,7 @@ GameObject:
   - component: {fileID: 679515512}
   - component: {fileID: 679515515}
   m_Layer: 0
-  m_Name: Arrocero
+  m_Name: Video 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -681,7 +681,7 @@ GameObject:
   - component: {fileID: 684127196}
   - component: {fileID: 684127199}
   m_Layer: 0
-  m_Name: Bobeda
+  m_Name: Video 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1488,7 +1488,7 @@ GameObject:
   - component: {fileID: 990021013}
   - component: {fileID: 990021012}
   m_Layer: 0
-  m_Name: Abeja
+  m_Name: Video 3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2221,7 +2221,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1959654572}
   - component: {fileID: 1959654569}
-  - component: {fileID: 1959654571}
   - component: {fileID: 1959654570}
   m_Layer: 0
   m_Name: Camera L
@@ -2325,14 +2324,6 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!81 &1959654571
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1959654568}
-  m_Enabled: 1
 --- !u!4 &1959654572
 Transform:
   m_ObjectHideFlags: 0
@@ -2436,6 +2427,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2045292703}
+  - component: {fileID: 2045292704}
   m_Layer: 0
   m_Name: '[Rig] StereoHead'
   m_TagString: Untagged
@@ -2461,6 +2453,14 @@ Transform:
   - {fileID: 1951733765}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!81 &2045292704
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2045292701}
+  m_Enabled: 1
 --- !u!1 &2096817487
 GameObject:
   m_ObjectHideFlags: 0
