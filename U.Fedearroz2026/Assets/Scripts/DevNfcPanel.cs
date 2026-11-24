@@ -16,6 +16,14 @@ public class DevNfcPanel : MonoBehaviour
 
     void Awake()
     {
+        // Produccion Windows: el panel de pruebas no debe existir en el build.
+        // En el Editor y en Android se mantiene para poder simular tarjetas.
+        if (!Application.isEditor && Application.platform == RuntimePlatform.WindowsPlayer)
+        {
+            gameObject.SetActive(false);
+            return;
+        }
+
         if (control == null)
             control = FindFirstObjectByType<ControlNFC>(FindObjectsInactive.Include);
     }
