@@ -16,6 +16,7 @@ public class CalidadVideoController : MonoBehaviour
     [SerializeField] private GameObject contenido;
     [SerializeField] private CanvasGroup grupoPantalla;
     [SerializeField] private TMP_Text titulo;
+    [SerializeField] private TMP_Text descripcion;
     [SerializeField] private GameObject aviso;
 
     [Tooltip("Menú que se oculta mientras el video está abierto (para no taparlo con el fondo).")]
@@ -29,6 +30,9 @@ public class CalidadVideoController : MonoBehaviour
 
     [Tooltip("Título que se muestra arriba. Si está vacío se usa el nombre del botón.")]
     [SerializeField] private string[] titulos = new string[0];
+
+    [Tooltip("Descripción bajo el título, en el mismo orden que los botones. Si queda vacía se oculta.")]
+    [SerializeField] private string[] descripciones = new string[0];
 
     [Header("Transición")]
     [SerializeField] private float duracionFundido = 0.35f;
@@ -133,6 +137,13 @@ public class CalidadVideoController : MonoBehaviour
         if (titulo != null)
             titulo.text = nombre;
 
+        if (descripcion != null)
+        {
+            string detalle = ObtenerDescripcion(indice);
+            descripcion.text = detalle;
+            descripcion.gameObject.SetActive(!string.IsNullOrEmpty(detalle));
+        }
+
         if (aviso != null)
             aviso.SetActive(clip == null);
 
@@ -233,6 +244,14 @@ public class CalidadVideoController : MonoBehaviour
     {
         if (titulos != null && indice >= 0 && indice < titulos.Length && !string.IsNullOrEmpty(titulos[indice]))
             return titulos[indice];
+
+        return string.Empty;
+    }
+
+    private string ObtenerDescripcion(int indice)
+    {
+        if (descripciones != null && indice >= 0 && indice < descripciones.Length)
+            return descripciones[indice] ?? string.Empty;
 
         return string.Empty;
     }
