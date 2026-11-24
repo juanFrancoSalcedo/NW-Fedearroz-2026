@@ -160,6 +160,12 @@ public class CalidadVideoController : MonoBehaviour
         {
             videoPlayer.Stop();
             videoPlayer.clip = clip;
+
+            // Sin clip no hay que dejar el último fotograma del video anterior:
+            // se oculta el RawImage para que se vea el aviso de "Contenido en preparación".
+            RawImage imagen = videoPlayer.GetComponent<RawImage>();
+            if (imagen != null)
+                imagen.enabled = clip != null;
         }
 
         if (clip != null)

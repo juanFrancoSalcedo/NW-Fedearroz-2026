@@ -65693,9 +65693,11 @@ MonoBehaviour:
   - "Calidad f\xEDsica"
   descripciones:
   - "Huella gen\xE9tica de cada variedad.\nUn lote parejo desde el primer d\xEDa"
-  - 
-  - 
-  - 
+  - "Un grano sano resiste al pat\xF3geno.\nSemilla sana, cultivo sano"
+  - "Cada grano una nueva planta.\nUn cultivo que nace homog\xE9neo"
+  - 'Solo quedan los granos fuertes.
+
+    Granos robustos, semilla lista'
   duracionFundido: 0.35
   esperaSinVideo: 2.5
 --- !u!1 &2123808695
