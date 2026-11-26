@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: ef1739b4f9336844cb2b7a93d4ce74a9
+guid: 7fad8c12617bec84c8ec5539cb8820fe
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4837422386185351453
-    second: Fedearroz_Title_Logo_1_0
+      213: -5006786411544573795
+    second: Propuesta 1_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,13 +139,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Fedearroz_Title_Logo_1_0
+      name: Propuesta 1_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 235
-        height: 72
+        width: 1080
+        height: 1920
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -154,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d11b91dc70af12340800000000000000
-      internalID: 4837422386185351453
+      spriteID: d9802a92942548ab0800000000000000
+      internalID: -5006786411544573795
       vertices: []
       indices: 
       edges: []

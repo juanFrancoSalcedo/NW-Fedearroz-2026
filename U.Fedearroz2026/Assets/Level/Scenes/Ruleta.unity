@@ -557,7 +557,7 @@ GameObject:
   - component: {fileID: 679515512}
   - component: {fileID: 679515515}
   m_Layer: 0
-  m_Name: Video 1
+  m_Name: '[RawImage] Video 1'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -590,7 +590,7 @@ VideoPlayer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 679515510}
   m_Enabled: 1
-  m_VideoClip: {fileID: 32900000, guid: 3f78d35dc272be242a18077053e65f43, type: 3}
+  m_VideoClip: {fileID: 32900000, guid: 9d39e66116cf4c240a785e7df41f23de, type: 3}
   m_TargetCameraAlpha: 1
   m_TargetCamera3DLayout: 0
   m_TargetCamera: {fileID: 0}
@@ -681,7 +681,7 @@ GameObject:
   - component: {fileID: 684127196}
   - component: {fileID: 684127199}
   m_Layer: 0
-  m_Name: Video 2
+  m_Name: '[RawImage] Video 2'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -714,7 +714,7 @@ VideoPlayer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 684127194}
   m_Enabled: 1
-  m_VideoClip: {fileID: 32900000, guid: af09b9a260edfa64aa32d36139b3e98b, type: 3}
+  m_VideoClip: {fileID: 32900000, guid: 83392f56c03e43042859d80236ab3f83, type: 3}
   m_TargetCameraAlpha: 1
   m_TargetCamera3DLayout: 0
   m_TargetCamera: {fileID: 0}
@@ -805,7 +805,7 @@ GameObject:
   - component: {fileID: 686156850}
   - component: {fileID: 686156851}
   m_Layer: 0
-  m_Name: Video 5
+  m_Name: '[RawImage] Video 5'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -819,7 +819,7 @@ VideoPlayer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 686156849}
   m_Enabled: 1
-  m_VideoClip: {fileID: 32900000, guid: a949cd7c05c765e41a849c2ffaba2d74, type: 3}
+  m_VideoClip: {fileID: 32900000, guid: aa37072a542910c40837eb66abdc1d36, type: 3}
   m_TargetCameraAlpha: 1
   m_TargetCamera3DLayout: 0
   m_TargetCamera: {fileID: 0}
@@ -992,7 +992,7 @@ GameObject:
   - component: {fileID: 812380355}
   - component: {fileID: 812380352}
   m_Layer: 0
-  m_Name: Video 4
+  m_Name: '[RawImage] Video 4'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1488,7 +1488,7 @@ GameObject:
   - component: {fileID: 990021013}
   - component: {fileID: 990021012}
   m_Layer: 0
-  m_Name: Video 3
+  m_Name: '[RawImage] Video 3'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1535,7 +1535,7 @@ VideoPlayer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 990021010}
   m_Enabled: 1
-  m_VideoClip: {fileID: 32900000, guid: f6c92be3f16c5fc4ea1259d78a1d25a5, type: 3}
+  m_VideoClip: {fileID: 32900000, guid: ca091a60a43e77f428ba0cbbc2159218, type: 3}
   m_TargetCameraAlpha: 1
   m_TargetCamera3DLayout: 0
   m_TargetCamera: {fileID: 0}

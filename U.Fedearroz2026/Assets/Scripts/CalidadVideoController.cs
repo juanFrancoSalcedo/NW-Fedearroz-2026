@@ -34,6 +34,16 @@ public class CalidadVideoController : MonoBehaviour
     [Tooltip("Descripción bajo el título, en el mismo orden que los botones. Si queda vacía se oculta.")]
     [SerializeField] private string[] descripciones = new string[0];
 
+    [Header("Panel inferior")]
+    [Tooltip("Panel de abajo que se muestra durante el video.")]
+    [SerializeField] private GameObject panelInferior;
+
+    [Tooltip("Texto del panel inferior.")]
+    [SerializeField] private TMP_Text textoInferior;
+
+    [Tooltip("Texto del panel inferior por botón, en el mismo orden que los botones.")]
+    [SerializeField] private string[] detalles = new string[0];
+
     [Header("Transición")]
     [SerializeField] private float duracionFundido = 0.35f;
 
@@ -50,6 +60,7 @@ public class CalidadVideoController : MonoBehaviour
         if (contenido != null) contenido.SetActive(false);
         if (grupoPantalla != null) grupoPantalla.alpha = 0f;
         if (aviso != null) aviso.SetActive(false);
+        if (panelInferior != null) panelInferior.SetActive(false);
 
         if (videoPlayer != null)
         {
@@ -114,9 +125,24 @@ public class CalidadVideoController : MonoBehaviour
         rutina = StartCoroutine(CerrarRutina());
     }
 
+    /// <summary>Vuelve a reproducir el video actual desde el principio.</summary>
+    public void Reiniciar()
+    {
+        if (!abierto || indiceActual < 0)
+            return;
+
+        if (rutina != null)
+        {
+            StopCoroutine(rutina);
+            rutina = null;
+        }
+
+        rutina = StartCoroutine(Reproducir(indiceActual, true));
+    }
+
     // ---------- Flujo ----------
 
-    private IEnumerator Reproducir(int indice)
+    private IEnumerator Reproducir(int indice, bool reinicio = false)
     {
         abierto = true;
         indiceActual = indice;
@@ -144,6 +170,15 @@ public class CalidadVideoController : MonoBehaviour
             descripcion.gameObject.SetActive(!string.IsNullOrEmpty(detalle));
         }
 
+        if (textoInferior != null)
+        {
+            string detalleInferior = ObtenerDetalle(indice);
+            textoInferior.text = detalleInferior;
+
+            if (panelInferior != null)
+                panelInferior.SetActive(!string.IsNullOrEmpty(detalleInferior));
+        }
+
         if (aviso != null)
             aviso.SetActive(clip == null);
 
@@ -153,7 +188,8 @@ public class CalidadVideoController : MonoBehaviour
         if (grupoPantalla != null)
         {
             grupoPantalla.DOKill();
-            grupoPantalla.alpha = 0f;
+            if (!reinicio)
+                grupoPantalla.alpha = 0f;
         }
 
         if (videoPlayer != null)
@@ -180,7 +216,7 @@ public class CalidadVideoController : MonoBehaviour
             }
         }
 
-        if (grupoPantalla != null)
+        if (grupoPantalla != null && !reinicio)
             yield return grupoPantalla.DOFade(1f, duracionFundido).SetUpdate(true).WaitForCompletion();
 
         if (clip != null)
@@ -232,6 +268,10 @@ public class CalidadVideoController : MonoBehaviour
         if (!abierto)
             return;
 
+        // Si el video ya se reinició, ignorar el evento del clip anterior.
+        if (videoPlayer != null && videoPlayer.isPlaying)
+            return;
+
         if (rutina != null)
             StopCoroutine(rutina);
 
@@ -258,6 +298,14 @@ public class CalidadVideoController : MonoBehaviour
     {
         if (descripciones != null && indice >= 0 && indice < descripciones.Length)
             return descripciones[indice] ?? string.Empty;
+
+        return string.Empty;
+    }
+
+    private string ObtenerDetalle(int indice)
+    {
+        if (detalles != null && indice >= 0 && indice < detalles.Length)
+            return detalles[indice] ?? string.Empty;
 
         return string.Empty;
     }

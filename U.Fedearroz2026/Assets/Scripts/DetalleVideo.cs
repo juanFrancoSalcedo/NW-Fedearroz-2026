@@ -16,6 +16,9 @@ public class DetalleVideo : MonoBehaviour
     [Tooltip("Mantiene el video en loop mientras dure la fase de plantas.")]
     [SerializeField] private bool loop = true;
 
+    private RectTransform contenedor;
+    private Vector3 posicionInicialContenedor;
+
     private void Awake()
     {
         AsegurarComponentes();
@@ -26,6 +29,13 @@ public class DetalleVideo : MonoBehaviour
         if (videoPlayer == null) videoPlayer = GetComponent<VideoPlayer>();
         if (grupo == null) grupo = GetComponent<CanvasGroup>();
         if (aspecto == null) aspecto = GetComponent<AspectRatioFitter>();
+
+        if (contenedor == null)
+        {
+            contenedor = transform.parent as RectTransform;
+            if (contenedor != null)
+                posicionInicialContenedor = contenedor.localPosition;
+        }
     }
 
     private void OnDisable()
@@ -85,6 +95,46 @@ public class DetalleVideo : MonoBehaviour
         else if (videoPlayer != null)
         {
             videoPlayer.Stop();
+        }
+    }
+
+    /// <summary>True mientras el VideoPlayer esta reproduciendo.</summary>
+    public bool EstaReproduciendo
+    {
+        get
+        {
+            AsegurarComponentes();
+            return videoPlayer != null && videoPlayer.isPlaying;
+        }
+    }
+
+    /// <summary>Anima el cierre del video: lo achica y lo sube (por ejemplo al terminar).</summary>
+    public void AnimarCierre(float escalaFinal, float desplazamientoY, float duracion)
+    {
+        AsegurarComponentes();
+        transform.DOKill();
+
+        transform.DOScale(Vector3.one * escalaFinal, duracion).SetEase(Ease.OutQuad);
+
+        if (contenedor != null)
+        {
+            Vector3 destino = posicionInicialContenedor + new Vector3(0f, desplazamientoY, 0f);
+            contenedor.DOKill();
+            contenedor.DOLocalMove(destino, duracion).SetEase(Ease.OutQuad);
+        }
+    }
+
+    /// <summary>Vuelve la escala y la posicion del video a su estado original.</summary>
+    public void ResetEscala()
+    {
+        AsegurarComponentes();
+        transform.DOKill();
+        transform.localScale = Vector3.one;
+
+        if (contenedor != null)
+        {
+            contenedor.DOKill();
+            contenedor.localPosition = posicionInicialContenedor;
         }
     }
 }

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: b76b4e03395bf2d4fb9c46bec801d28f
+guid: 9a8c1295c494a9d4a800021dc071659b
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 7824020162761752408
-    second: zona caribe y centro 1_0
+      213: -348497570738998561
+    second: zona caribe humedo_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,12 +139,12 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: zona caribe y centro 1_0
+      name: zona caribe humedo_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 634
+        width: 702
         height: 854
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -154,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 85f78e472e0849c60800000000000000
-      internalID: 7824020162761752408
+      spriteID: fd2f30b4e43e92bf0800000000000000
+      internalID: -348497570738998561
       vertices: []
       indices: 
       edges: []

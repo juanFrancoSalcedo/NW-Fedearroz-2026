@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: ccd37bb9f9edc754599ba902138ebefc
+guid: fd825dc2b0e9e0248970444b03513430
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8728490408525492327
-    second: Fedearroz_-_Logo_-_Largo_tRHmOCw 2_0
+      213: 3842898004811775691
+    second: Transition Alta temperatura 2_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,13 +139,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Fedearroz_-_Logo_-_Largo_tRHmOCw 2_0
+      name: Transition Alta temperatura 2_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 235
-        height: 72
+        width: 1476
+        height: 867
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -154,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 99f0f6e083c2ed680800000000000000
-      internalID: -8728490408525492327
+      spriteID: bcefcd4ff57b45530800000000000000
+      internalID: 3842898004811775691
       vertices: []
       indices: 
       edges: []

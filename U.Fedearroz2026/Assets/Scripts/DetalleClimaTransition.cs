@@ -38,6 +38,20 @@ public class DetalleClimaTransition : MonoBehaviour
 
     [SerializeField] private float duracionPlanta = 1.2f;
 
+    [Header("Video como elemento")]
+    [Tooltip("Si esta activo, espera a que el video termine, lo achica y recien ahi muestra las variedades.")]
+    [SerializeField] private bool videoComoElemento = false;
+
+    [Tooltip("Escala final del video al terminar (0.85 = 15% menos).")]
+    [Range(0.5f, 1f)]
+    [SerializeField] private float escalaFinalVideo = 0.85f;
+
+    [Tooltip("Duracion de la animacion de escala al terminar el video.")]
+    [SerializeField] private float duracionEscalaVideo = 0.35f;
+
+    [Tooltip("Cuanto sube el video al terminar (en unidades del canvas).")]
+    [SerializeField] private float desplazamientoVideoY = 40f;
+
     [Header("Variedades recomendadas")]
     [SerializeField] private CanvasGroup variedades;
 
@@ -167,7 +181,10 @@ public class DetalleClimaTransition : MonoBehaviour
     private void Preparar()
     {
         if (video != null)
+        {
             video.Preparar();
+            video.ResetEscala();
+        }
 
         DOTween.Kill(plantaSana);
         DOTween.Kill(plantaEstres);
@@ -251,19 +268,32 @@ public class DetalleClimaTransition : MonoBehaviour
             termometro.transform.DOPunchScale(Vector3.one * pulsoTermometro, 0.35f, 6, 0.5f);
         }
 
-        // La planta sana se centra y crece; la estresada se apaga.
-        if (plantaSana != null)
+        if (videoComoElemento)
         {
-            plantaSana.DOAnchorPos(posicionPlantaCentro, duracionPlanta).SetEase(Ease.InOutCubic);
-            plantaSana.DOScale(escalaInicialPlanta * escalaPlantaCentro, duracionPlanta).SetEase(Ease.InOutCubic);
-        }
+            yield return EsperarFinVideo();
 
-        if (plantaEstres != null)
+            if (video != null)
+            {
+                video.AnimarCierre(escalaFinalVideo, desplazamientoVideoY, duracionEscalaVideo);
+                yield return new WaitForSeconds(duracionEscalaVideo);
+            }
+        }
+        else
         {
-            plantaEstres.DOFade(0f, duracionPlanta * 0.75f).SetEase(Ease.InOutQuad);
-        }
+            // La planta sana se centra y crece; la estresada se apaga.
+            if (plantaSana != null)
+            {
+                plantaSana.DOAnchorPos(posicionPlantaCentro, duracionPlanta).SetEase(Ease.InOutCubic);
+                plantaSana.DOScale(escalaInicialPlanta * escalaPlantaCentro, duracionPlanta).SetEase(Ease.InOutCubic);
+            }
 
-        yield return new WaitForSeconds(duracionPlanta + retardoVariedades);
+            if (plantaEstres != null)
+            {
+                plantaEstres.DOFade(0f, duracionPlanta * 0.75f).SetEase(Ease.InOutQuad);
+            }
+
+            yield return new WaitForSeconds(duracionPlanta + retardoVariedades);
+        }
 
         RevelarVariedades();
 
@@ -303,6 +333,20 @@ public class DetalleClimaTransition : MonoBehaviour
         }
 
         rutina = null;
+    }
+
+    /// <summary>Espera a que el video arranque (prepare) y despues a que termine.</summary>
+    private IEnumerator EsperarFinVideo()
+    {
+        float espera = 0f;
+        while (video != null && !video.EstaReproduciendo && espera < 3f)
+        {
+            espera += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        while (video != null && video.EstaReproduciendo)
+            yield return null;
     }
 
     private void ApagarCirculo()

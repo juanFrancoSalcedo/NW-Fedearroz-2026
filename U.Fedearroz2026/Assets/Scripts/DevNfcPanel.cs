@@ -46,6 +46,7 @@ public class DevNfcPanel : MonoBehaviour
         // Activa directamente la tarjeta (no depende de permitirIndice).
         control.ActivarPorIndice(indice);
         Debug.Log($"[DevNFC] Tarjeta simulada: [{indice}] {control.tarjetas[indice].nombre}");
+        CerrarPanel();
     }
 
     /// <summary>Simula el retiro de la tarjeta: vuelve al contenido por defecto.</summary>
@@ -58,6 +59,14 @@ public class DevNfcPanel : MonoBehaviour
         }
 
         control.SimularFinDeLecturaNfc();
+        CerrarPanel();
+    }
+
+    /// <summary>Oculta el cuerpo del panel de pruebas (se llama al usar un botón).</summary>
+    private void CerrarPanel()
+    {
+        if (cuerpo != null)
+            cuerpo.SetActive(false);
     }
 
     /// <summary>Muestra u oculta el cuerpo del panel de pruebas.</summary>

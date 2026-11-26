@@ -8,6 +8,7 @@ using System;
 public class DemoDialogManager:MonoBehaviour
 {
     [SerializeField] DemoDialogAnimation dialogDisplayer;
+    [TextArea(1,4)]
     [SerializeField] public List<string> dialogs = new List<string>();
     [SerializeField] List<string> interfaces = new List<string>();
 
